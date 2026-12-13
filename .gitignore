@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+
+# File lớn hơn 100 MB: GitHub không nhận (bản gốc vẫn ở máy và trong bộ Kaggle)
+data/raw/transfermarkt/appearances.csv

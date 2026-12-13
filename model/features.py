@@ -1,0 +1,243 @@
+"""Bước 1: dựng bảng CLB x mùa (panel) và tính các chỉ số cho từng trụ cột.
+
+Nguồn duy nhất: Transfermarkt (data/raw/transfermarkt). Dùng chung một hệ mã club_id
+nên không cần ghép tên CLB giữa các nguồn.
+
+Nguyên tắc chống "nhìn trước tương lai": chỉ số của mùa s chỉ dùng dữ liệu
+đến hết mùa s (ngày 30/6 năm s+1).
+"""
+import numpy as np
+import pandas as pd
+
+from config import EUROPEAN_CUPS, FIRST_SEASON, LEAGUES, LOOKBACK, RAW, SCORE_SEASON
+
+COVID_SEASON = 2020   # 2020/21: phần lớn trận không có khán giả
+
+
+def _cutoff(season: int) -> pd.Timestamp:
+    """Ngày chốt cuối mùa s: 30/6 năm s+1."""
+    return pd.Timestamp(f"{season + 1}-06-30")
+
+
+def _season_code(season: int) -> str:
+    """2025 -> '25/26' (định dạng mùa trong bảng transfers)."""
+    return f"{season % 100:02d}/{(season + 1) % 100:02d}"
+
+
+# ---------------------------------------------------------------- đọc dữ liệu
+def load_raw():
+    games = pd.read_csv(
+        RAW / "games.csv",
+        usecols=["game_id", "competition_id", "season", "date", "home_club_id",
+                 "away_club_id", "attendance", "competition_type"],
+        parse_dates=["date"],
+    )
+    club_games = pd.read_csv(RAW / "club_games.csv")
+    clubs = pd.read_csv(RAW / "clubs.csv", usecols=["club_id", "name", "stadium_seats"])
+    players = pd.read_csv(RAW / "players.csv", usecols=["player_id", "date_of_birth"],
+                          parse_dates=["date_of_birth"])
+    valuations = pd.read_csv(RAW / "player_valuations.csv",
+                             usecols=["player_id", "date", "market_value_in_eur", "current_club_id"],
+                             parse_dates=["date"])
+    transfers = pd.read_csv(RAW / "transfers.csv",
+                            usecols=["transfer_season", "from_club_id", "to_club_id", "transfer_fee"])
+    return games, club_games, clubs, players, valuations, transfers
+
+
+# ---------------------------------------------------------- thành tích giải đấu
+def league_tables(games, club_games):
+    """Bảng xếp hạng cuối mùa tự tính từ kết quả trận (mỗi dòng = CLB x mùa)."""
+    lg = games[games.competition_id.isin(LEAGUES) & games.season.between(FIRST_SEASON, SCORE_SEASON)]
+    cg = club_games.merge(lg[["game_id", "competition_id", "season", "date", "attendance"]], on="game_id")
+    cg["points"] = np.select(
+        [cg.own_goals > cg.opponent_goals, cg.own_goals == cg.opponent_goals], [3, 1], 0)
+    cg["gd"] = cg.own_goals - cg.opponent_goals
+
+    tab = (cg.groupby(["club_id", "season", "competition_id"])
+             .agg(games=("game_id", "size"), points=("points", "sum"),
+                  gd=("gd", "sum"), gf=("own_goals", "sum"))
+             .reset_index())
+    # Mỗi CLB chỉ giữ giải chính của mùa đó (phòng trường hợp lỗi dữ liệu)
+    tab = tab.sort_values("games").drop_duplicates(["club_id", "season"], keep="last")
+    tab["ppg"] = tab.points / tab.games
+    tab = tab.sort_values(["competition_id", "season", "points", "gd", "gf"],
+                          ascending=[True, True, False, False, False])
+    tab["rank"] = tab.groupby(["competition_id", "season"]).cumcount() + 1
+    n = tab.groupby(["competition_id", "season"]).club_id.transform("size")
+    tab["n_clubs"] = n
+    tab["league_rank_pct"] = 1 - (tab["rank"] - 1) / (n - 1)
+    tab["bottom3"] = (tab["rank"] > n - 3).astype(int)
+
+    # Khán giả sân nhà
+    home = cg[cg.hosting == "Home"]
+    att = home.groupby(["club_id", "season"]).attendance.agg(["mean", "count", "size"])
+    att["avg_attendance"] = att["mean"].where(att["count"] >= 0.5 * att["size"])
+    tab = tab.merge(att[["avg_attendance"]].reset_index(), on=["club_id", "season"], how="left")
+    tab.loc[tab.season == COVID_SEASON, "avg_attendance"] = np.nan
+
+    # Thứ tự HLV theo ngày (để đếm số lần thay HLV)
+    managers = cg[["club_id", "season", "date", "own_manager_name"]].dropna()
+    return tab, managers
+
+
+def manager_changes(tab, managers):
+    """Số lần đổi HLV trong 3 mùa gần nhất (tính cả lúc chuyển mùa)."""
+    managers = managers.sort_values(["club_id", "date"])
+    out = []
+    for (club, season) in tab[["club_id", "season"]].itertuples(index=False):
+        m = managers[(managers.club_id == club) &
+                     managers.season.between(season - LOOKBACK + 1, season)].own_manager_name
+        out.append(int((m != m.shift()).sum() - 1) if len(m) else np.nan)
+    tab["manager_changes_3y"] = out
+    return tab
+
+
+def euro_games(games, club_games):
+    """Số trận cúp châu Âu (vòng chính) mỗi mùa."""
+    eg = games[games.competition_id.isin(EUROPEAN_CUPS)][["game_id", "season"]]
+    return (club_games.merge(eg, on="game_id")
+                      .groupby(["club_id", "season"]).size().rename("euro_games").reset_index())
+
+
+# ------------------------------------------------------------ giá trị đội hình
+def squad_values(valuations, players, seasons):
+    """Giá trị đội hình của mọi CLB tại ngày chốt mỗi mùa.
+
+    Với mỗi cầu thủ: lấy định giá gần nhất trong vòng 12 tháng trước ngày chốt,
+    gán cho CLB cầu thủ đang khoác áo lúc được định giá.
+    """
+    dob = players.set_index("player_id").date_of_birth
+    rows = []
+    for s in seasons:
+        cut = _cutoff(s)
+        v = valuations[(valuations.date <= cut) & (valuations.date > cut - pd.Timedelta(days=365))]
+        v = v.sort_values("date").drop_duplicates("player_id", keep="last")
+        v = v[v.market_value_in_eur > 0].copy()
+        v["age"] = (cut - v.player_id.map(dob)).dt.days / 365.25
+        v["u23_value"] = v.market_value_in_eur.where(v.age <= 23, 0)
+        g = v.groupby("current_club_id")
+        top3 = g.market_value_in_eur.apply(lambda x: x.nlargest(3).sum())
+        df = pd.DataFrame({
+            "squad_value": g.market_value_in_eur.sum(),
+            "n_valued_players": g.size(),
+            "avg_age": g.age.mean(),
+            "u23_value": g.u23_value.sum(),
+            "top3_value": top3,
+        })
+        df["season"] = s
+        rows.append(df.rename_axis("club_id").reset_index())
+    sv = pd.concat(rows, ignore_index=True)
+    sv["u23_value_share"] = sv.u23_value / sv.squad_value
+    sv["star_dependence"] = sv.top3_value / sv.squad_value
+    return sv[["club_id", "season", "squad_value", "n_valued_players", "avg_age",
+               "u23_value_share", "star_dependence"]]
+
+
+def transfer_flows(transfers, seasons):
+    """Tiền bán / mua cầu thủ mỗi CLB mỗi mùa (phí không công bố tính = 0)."""
+    t = transfers.copy()
+    t["transfer_fee"] = t.transfer_fee.fillna(0)
+    code_to_season = {_season_code(s): s for s in seasons}
+    t["season"] = t.transfer_season.map(code_to_season)
+    t = t.dropna(subset=["season"])
+    sales = t.groupby(["from_club_id", "season"]).transfer_fee.sum().rename("sales")
+    buys = t.groupby(["to_club_id", "season"]).transfer_fee.sum().rename("buys")
+    sales.index.names = buys.index.names = ["club_id", "season"]
+    flows = pd.concat([sales, buys], axis=1).fillna(0).reset_index()
+    flows["season"] = flows.season.astype(int)
+    return flows
+
+
+# -------------------------------------------------------------- ghép panel
+def _rolling_by_club(panel, col, func, window, min_periods=1, shift=0):
+    """Áp dụng hàm cuộn theo mùa cho từng CLB, dựa trên chuỗi mùa đầy đủ."""
+    wide = panel.pivot(index="season", columns="club_id", values=col)
+    wide = wide.reindex(range(wide.index.min(), wide.index.max() + 1))
+    if shift:
+        wide = wide.shift(shift)
+    res = getattr(wide.rolling(window, min_periods=min_periods), func)()
+    return res.stack(future_stack=True).rename(f"_{col}_{func}").reset_index()
+
+
+def build_panel() -> pd.DataFrame:
+    games, club_games, clubs, players, valuations, transfers = load_raw()
+    print("  Đã đọc dữ liệu Transfermarkt")
+
+    tab, managers = league_tables(games, club_games)
+    tab = manager_changes(tab, managers)
+    print(f"  Bảng xếp hạng: {len(tab):,} dòng CLB x mùa")
+
+    value_seasons = list(range(FIRST_SEASON - 2, SCORE_SEASON + 1))
+    sv = squad_values(valuations, players, value_seasons)
+    print(f"  Giá trị đội hình: {sv.season.nunique()} mùa")
+
+    panel = tab.merge(sv, on=["club_id", "season"], how="left")
+    panel = panel.merge(euro_games(games, club_games), on=["club_id", "season"], how="left")
+    panel["euro_games"] = panel.euro_games.fillna(0)
+    panel = panel.merge(transfer_flows(transfers, value_seasons), on=["club_id", "season"], how="left")
+    panel[["sales", "buys"]] = panel[["sales", "buys"]].fillna(0)
+    panel = panel.merge(clubs.rename(columns={"name": "club_name"}), on="club_id", how="left")
+    panel["league_name"] = panel.competition_id.map(LEAGUES)
+
+    # ---- chỉ số cuộn theo thời gian (dùng 3 mùa) ----
+    # Giá trị đội hình 2 mùa trước (có thể CLB khi đó đá giải khác -> lấy từ sv)
+    sv_prev = sv[["club_id", "season", "squad_value"]].copy()
+    sv_prev["season"] += 2
+    panel = panel.merge(sv_prev.rename(columns={"squad_value": "squad_value_prev2"}),
+                        on=["club_id", "season"], how="left")
+    panel["log_squad_value"] = np.log1p(panel.squad_value)
+    panel["squad_value_growth_2y"] = np.log(panel.squad_value / panel.squad_value_prev2)
+
+    for col, func, win, minp, shift, name in [
+        ("euro_games", "sum", LOOKBACK, 1, 0, "euro_games_3y"),
+        ("ppg", "mean", LOOKBACK, 1, 1, "ppg_prev3_mean"),
+        ("ppg", "std", 5, 3, 0, "ppg_volatility"),
+        ("avg_attendance", "mean", LOOKBACK, 1, 1, "att_prev3_mean"),
+        ("sales", "sum", LOOKBACK, 1, 0, "sales_3y"),
+        ("buys", "sum", LOOKBACK, 1, 0, "buys_3y"),
+    ]:
+        r = _rolling_by_club(panel, col, func, win, minp, shift)
+        panel = panel.merge(r.rename(columns={r.columns[-1]: name}), on=["season", "club_id"], how="left")
+
+    # Số mùa nằm nhóm cuối / không đá giải hạng nhất trong 3 mùa gần nhất
+    in_top = panel.pivot(index="season", columns="club_id", values="bottom3")
+    scares = in_top.fillna(1).rolling(LOOKBACK, min_periods=1).sum()
+    scares = scares.stack().rename("relegation_scares_3y").reset_index()
+    panel = panel.merge(scares, on=["season", "club_id"], how="left")
+
+    panel["ppg_trend"] = panel.ppg - panel.ppg_prev3_mean
+    panel["log_attendance"] = np.log1p(panel.avg_attendance)
+    seats = panel.stadium_seats.where(panel.stadium_seats > 0)
+    panel["stadium_fill"] = (panel.avg_attendance / seats).clip(upper=1.0)
+    panel["attendance_growth"] = np.log(panel.avg_attendance / panel.att_prev3_mean)
+    panel["net_transfer_3y_ratio"] = (panel.sales_3y - panel.buys_3y) / panel.squad_value
+    panel["sales_3y_ratio"] = panel.sales_3y / panel.squad_value
+
+    # Sức mạnh giải: giá trị đội hình trung bình của cả giải trong mùa
+    panel["league_log_avg_value"] = panel.groupby(["competition_id", "season"]).log_squad_value.transform("mean")
+
+    # Hiệu quả: điểm/trận thực tế - điểm/trận "đáng lẽ" theo giá trị đội hình (hồi quy trong từng giải-mùa)
+    def _resid(g):
+        ok = g.log_squad_value.notna()
+        if ok.sum() < 5:
+            return pd.Series(np.nan, index=g.index)
+        b, a = np.polyfit(g.log_squad_value[ok], g.ppg[ok], 1)
+        return g.ppg - (a + b * g.log_squad_value)
+    panel["efficiency"] = (panel.groupby(["competition_id", "season"], group_keys=False)
+                                .apply(_resid, include_groups=False))
+
+    panel = panel.sort_values(["season", "competition_id", "rank"]).reset_index(drop=True)
+    return panel, sv
+
+
+def future_value_growth(panel: pd.DataFrame, sv: pd.DataFrame, horizon: int) -> pd.Series:
+    """Biến kiểm chứng: log(giá trị đội hình mùa s+h / mùa s). Chỉ dùng cho backtest.
+
+    Lấy giá trị tương lai từ bảng giá trị của MỌI CLB (kể cả CLB đã xuống hạng),
+    để không bỏ sót những khoản đầu tư thất bại.
+    """
+    fut = sv[["club_id", "season", "squad_value"]].copy()
+    fut["season"] -= horizon
+    m = panel[["club_id", "season", "squad_value"]].merge(
+        fut.rename(columns={"squad_value": "future_value"}), on=["club_id", "season"], how="left")
+    return pd.Series(np.log(m.future_value / m.squad_value).values, index=panel.index)
