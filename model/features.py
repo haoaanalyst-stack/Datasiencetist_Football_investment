@@ -12,10 +12,17 @@ import pandas as pd
 from config import EUROPEAN_CUPS, FIRST_SEASON, LEAGUES, LOOKBACK, RAW, SCORE_SEASON
 
 COVID_SEASON = 2020   # 2020/21: phần lớn trận không có khán giả
+COVID_EXTENDED_SEASON = 2019   # 2019/20: mùa giải kéo dài tới tháng 8/2020
 
 
 def _cutoff(season: int) -> pd.Timestamp:
-    """Ngày chốt cuối mùa s: 30/6 năm s+1."""
+    """Ngày chốt cuối mùa s: 30/6 năm s+1.
+
+    Riêng mùa 2019/20: COVID kéo dài mùa giải tới tháng 8/2020 (vòng cuối các giải 2/8, chung kết
+    Champions League 23/8), nên ngày chốt là 31/8/2020: nhà đầu tư quyết định khi mùa giải đã kết thúc.
+    """
+    if season == COVID_EXTENDED_SEASON:
+        return pd.Timestamp("2020-08-31")
     return pd.Timestamp(f"{season + 1}-06-30")
 
 
@@ -33,14 +40,15 @@ def load_raw():
         parse_dates=["date"],
     )
     club_games = pd.read_csv(RAW / "club_games.csv")
-    clubs = pd.read_csv(RAW / "clubs.csv", usecols=["club_id", "name", "stadium_seats"])
+    clubs = pd.read_csv(RAW / "clubs.csv", usecols=["club_id", "name"])
     players = pd.read_csv(RAW / "players.csv", usecols=["player_id", "date_of_birth"],
                           parse_dates=["date_of_birth"])
     valuations = pd.read_csv(RAW / "player_valuations.csv",
                              usecols=["player_id", "date", "market_value_in_eur", "current_club_id"],
                              parse_dates=["date"])
     transfers = pd.read_csv(RAW / "transfers.csv",
-                            usecols=["transfer_season", "from_club_id", "to_club_id", "transfer_fee"])
+                            usecols=["transfer_season", "transfer_date", "from_club_id", "to_club_id", "transfer_fee"],
+                            parse_dates=["transfer_date"])
     return games, club_games, clubs, players, valuations, transfers
 
 
@@ -70,10 +78,13 @@ def league_tables(games, club_games):
 
     # Khán giả sân nhà
     home = cg[cg.hosting == "Home"]
-    att = home.groupby(["club_id", "season"]).attendance.agg(["mean", "count", "size"])
+    att = home.groupby(["club_id", "season"]).attendance.agg(["mean", "max", "count", "size"])
     att["avg_attendance"] = att["mean"].where(att["count"] >= 0.5 * att["size"])
-    tab = tab.merge(att[["avg_attendance"]].reset_index(), on=["club_id", "season"], how="left")
-    tab.loc[tab.season == COVID_SEASON, "avg_attendance"] = np.nan
+    # Sức chứa "thực tế" của mùa = trận đông khán giả nhất mùa đó. Không dùng sức chứa sân trong clubs.csv
+    # vì đó là sức chứa HIỆN TẠI (sai cho CLB từng đổi sân: Tottenham, Barcelona, Everton...).
+    att["peak_attendance"] = att["max"].where(att.avg_attendance.notna())
+    tab = tab.merge(att[["avg_attendance", "peak_attendance"]].reset_index(), on=["club_id", "season"], how="left")
+    tab.loc[tab.season == COVID_SEASON, ["avg_attendance", "peak_attendance"]] = np.nan
 
     # Thứ tự HLV theo ngày (để đếm số lần thay HLV)
     managers = cg[["club_id", "season", "date", "own_manager_name"]].dropna()
@@ -140,6 +151,8 @@ def transfer_flows(transfers, seasons):
     code_to_season = {_season_code(s): s for s in seasons}
     t["season"] = t.transfer_season.map(code_to_season)
     t = t.dropna(subset=["season"])
+    # Bỏ giao dịch ghi cho mùa s nhưng ngày thực hiện sau ngày chốt (chuyển nhượng tương lai, cho mượn...)
+    t = t[t.transfer_date <= t.season.astype(int).map(_cutoff)]
     sales = t.groupby(["from_club_id", "season"]).transfer_fee.sum().rename("sales")
     buys = t.groupby(["to_club_id", "season"]).transfer_fee.sum().rename("buys")
     sales.index.names = buys.index.names = ["club_id", "season"]
@@ -207,8 +220,7 @@ def build_panel() -> pd.DataFrame:
 
     panel["ppg_trend"] = panel.ppg - panel.ppg_prev3_mean
     panel["log_attendance"] = np.log1p(panel.avg_attendance)
-    seats = panel.stadium_seats.where(panel.stadium_seats > 0)
-    panel["stadium_fill"] = (panel.avg_attendance / seats).clip(upper=1.0)
+    panel["stadium_fill"] = panel.avg_attendance / panel.peak_attendance
     panel["attendance_growth"] = np.log(panel.avg_attendance / panel.att_prev3_mean)
     panel["net_transfer_3y_ratio"] = (panel.sales_3y - panel.buys_3y) / panel.squad_value
     panel["sales_3y_ratio"] = panel.sales_3y / panel.squad_value

@@ -1,0 +1,10 @@
+mua,club,matchday_dung,broadcast_dung,commercial_dung,tong_tren_PDF,file_pdf,trang_pdf,nguyen_nhan_loi,trang_thai
+2012/13,Schalke 04,42.5,62.9,92.8,198.2,DFML_2014.pdf,11,"Chữ ""04"" trong tên Schalke 04 bị đọc nhầm thành con số 4.0, làm lệch cả 3 cột",da_doi_chieu_anh_PDF
+2014/15,Barcelona,116.9,199.8,244.1,560.8,DFML_2016.pdf,14,Lấy nhầm €8.7m (con số khác trên trang) làm doanh thu ngày thi đấu,da_doi_chieu_anh_PDF
+2014/15,Juventus,51.4,199.0,73.5,323.9,DFML_2016.pdf,26,"Lấy nhầm €43.9m làm bản quyền truyền hình; bài viết ghi rõ ""Broadcast ... at €199m""",da_doi_chieu_anh_PDF
+2017/18,Schalke 04,47.0,91.0,105.8,243.8,DFML_2019.pdf,7,"Chữ ""04"" trong tên Schalke 04 bị đọc nhầm thành con số",da_doi_chieu_anh_PDF
+2017/18,Zenit Saint Petersburg,9.5,13.4,144.9,167.8,DFML_2019.pdf,35,"Trang có 3 CLB (Beşiktaş, Celtic, Zenit); máy lấy nhầm số của CLB khác",da_doi_chieu_anh_PDF
+2018/19,Borussia Dortmund,59.6,167.3,150.2,377.1,DFML_2020.pdf,38,Số máy đọc ĐÚNG; Wikipedia ghi tổng 371.7 khác PDF (377.1) -> tin PDF,da_doi_chieu_anh_PDF
+2019/20,Bayern Munich,70.3,203.3,360.5,634.1,DFML_2021.pdf,18,Lấy nhầm €63.9m (thu nhập bán cầu thủ) làm doanh thu ngày thi đấu,da_doi_chieu_anh_PDF
+2019/20,Juventus,42.3,166.7,188.9,397.9,DFML_2021.pdf,32,Lấy nhầm €240.6m (thu nhập bán cầu thủ); Wikipedia ghi tổng 398.9 lệch 1.0 so với PDF,da_doi_chieu_anh_PDF
+2019/20,Everton,13.6,111.7,86.7,212.0,DFML_2021.pdf,48,Lấy nhầm €97.7m (thu nhập bán cầu thủ) làm doanh thu ngày thi đấu,da_doi_chieu_anh_PDF

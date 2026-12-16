@@ -67,7 +67,8 @@ def name_mapping(source_names, clubs: pd.DataFrame) -> pd.DataFrame:
     by_norm = clubs.assign(n=clubs.club_name.map(_norm)).drop_duplicates("n").set_index("n")
     by_name = clubs.drop_duplicates("club_name").set_index("club_name")
     rows = []
-    for s in sorted(set(source_names)):
+    names = {str(x).strip() for x in source_names if pd.notna(x)} - {"", "nan"}   # bỏ dòng trống
+    for s in sorted(names):
         if s in NOT_EUROPE:
             rows.append((s, np.nan, "", "bỏ qua: ngoài 12 giải"))
         elif s in MANUAL and MANUAL[s] in by_name.index:

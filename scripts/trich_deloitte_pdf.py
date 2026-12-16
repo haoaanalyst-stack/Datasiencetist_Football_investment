@@ -195,10 +195,25 @@ def main():
     df["tong_3_nguon"] = df[["matchday", "broadcast", "commercial"]].sum(axis=1).round(1)
     df["lech_pct"] = ((df.tong_3_nguon / df.tong_wiki - 1) * 100).round(2)
     df["kiem_tra"] = df.lech_pct.abs().le(1.0).map({True: "khop", False: "LECH - xem lai PDF"})
+
+    # Sửa tay các dòng máy đọc sai, theo bảng đã đối chiếu từng trang PDF (giữ nguyên lý do và trang)
+    fix = pd.read_csv(WIKI / "deloitte_sua_tay.csv")
+    for r in fix.itertuples():
+        m = (df.mua == r.mua) & (df.club == r.club)
+        df.loc[m, ["matchday", "broadcast", "commercial"]] = [r.matchday_dung, r.broadcast_dung, r.commercial_dung]
+        df.loc[m, "cach_doc"] = "sua_tay_doi_chieu_PDF"
+        df.loc[m, "tong_3_nguon"] = round(r.matchday_dung + r.broadcast_dung + r.commercial_dung, 1)
+        df.loc[m, "lech_pct"] = ((df.loc[m, "tong_3_nguon"] / df.loc[m, "tong_wiki"] - 1) * 100).round(2)
+        ok = abs(r.matchday_dung + r.broadcast_dung + r.commercial_dung - r.tong_tren_PDF) < 0.15
+        df.loc[m, "kiem_tra"] = ("khop" if df.loc[m, "lech_pct"].abs().le(1.0).all()
+                                 else "khop PDF (Wikipedia ghi tong khac)") if ok else "LECH - xem lai PDF"
+    print(f"  Đã sửa tay {len(fix)} dòng theo deloitte_sua_tay.csv")
     df = df.sort_values(["mua", "tong_wiki"], ascending=[True, False])
     df.to_csv(OUT, index=False, encoding="utf-8-sig")
     print(f"-> {OUT.relative_to(ROOT)}: {len(df)} dòng, khớp tổng Wikipedia: "
-          f"{(df.kiem_tra == 'khop').sum()}, lệch: {(df.kiem_tra != 'khop').sum()}")
+          f"{(df.kiem_tra == 'khop').sum()}, khớp PDF nhưng Wikipedia ghi khác: "
+          f"{(df.kiem_tra == 'khop PDF (Wikipedia ghi tong khac)').sum()}, "
+          f"lệch: {df.kiem_tra.str.startswith('LECH').sum()}")
 
 
 if __name__ == "__main__":

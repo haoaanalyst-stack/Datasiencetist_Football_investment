@@ -9,7 +9,7 @@
 2012/13,Juventus,38.0,166.0,68.4,11,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2014.pdf,272.4,272.4,0.0,khop
 2012/13,Borussia Dortmund,59.6,87.6,109.0,11,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2014.pdf,256.2,256.2,0.0,khop
 2012/13,Liverpool,52.1,74.5,114.0,11,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2014.pdf,240.6,240.6,0.0,khop
-2012/13,Schalke 04,4.0,42.5,62.9,11,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2014.pdf,198.2,109.4,-44.8,LECH - xem lai PDF
+2012/13,Schalke 04,42.5,62.9,92.8,11,sua_tay_doi_chieu_PDF,nguon_goc/deloitte_money_league/DFML_2014.pdf,198.2,198.2,0.0,khop
 2012/13,Tottenham Hotspur,46.9,72.7,52.4,11,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2014.pdf,172.0,172.0,0.0,khop
 2012/13,Galatasaray,35.4,51.9,69.7,11,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2014.pdf,157.0,157.0,0.0,khop
 2012/13,Fenerbahçe,27.7,43.0,55.7,11,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2014.pdf,126.4,126.4,0.0,khop
@@ -23,7 +23,7 @@
 2013/14,Liverpool,61.0,120.8,124.1,25,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2015.pdf,305.9,305.9,0.0,khop
 2013/14,Juventus,41.0,153.4,85.0,26,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2015.pdf,279.0,279.4,0.14,khop
 2014/15,Real Madrid,129.8,199.9,247.3,12,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2016.pdf,577.0,577.0,0.0,khop
-2014/15,Barcelona,8.7,199.8,244.1,14,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2016.pdf,560.8,452.6,-19.29,LECH - xem lai PDF
+2014/15,Barcelona,116.9,199.8,244.1,14,sua_tay_doi_chieu_PDF,nguon_goc/deloitte_money_league/DFML_2016.pdf,560.8,560.8,0.0,khop
 2014/15,Manchester United,114.0,141.6,263.9,16,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2016.pdf,519.5,519.5,0.0,khop
 2014/15,Paris Saint-Germain,78.0,105.8,297.0,18,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2016.pdf,480.8,480.8,0.0,khop
 2014/15,Bayern Munich,89.8,106.1,278.1,20,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2016.pdf,474.0,474.0,0.0,khop
@@ -31,7 +31,7 @@
 2014/15,Arsenal,132.0,167.7,135.8,23,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2016.pdf,435.5,435.5,0.0,khop
 2014/15,Chelsea,93.1,178.2,148.7,24,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2016.pdf,420.0,420.0,0.0,khop
 2014/15,Liverpool,75.0,163.8,153.0,25,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2016.pdf,391.8,391.8,0.0,khop
-2014/15,Juventus,51.4,43.9,73.5,26,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2016.pdf,323.9,168.8,-47.89,LECH - xem lai PDF
+2014/15,Juventus,51.4,199.0,73.5,26,sua_tay_doi_chieu_PDF,nguon_goc/deloitte_money_league/DFML_2016.pdf,323.9,323.9,0.0,khop
 2015/16,Manchester United,137.5,187.7,363.8,12,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2017.pdf,689.0,689.0,0.0,khop
 2015/16,Barcelona,121.4,202.7,296.1,14,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2017.pdf,620.2,620.2,0.0,khop
 2015/16,Real Madrid,129.0,227.7,263.4,16,trang_CLB_nhan_chu,nguon_goc/deloitte_money_league/DFML_2017.pdf,620.1,620.1,0.0,khop
@@ -72,11 +72,11 @@
 2017/18,Tottenham Hotspur,85.2,226.6,116.5,7,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2019.pdf,428.3,428.3,0.0,khop
 2017/18,Juventus,51.2,200.4,143.3,7,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2019.pdf,394.5,394.9,0.1,khop
 2017/18,Borussia Dortmund,57.1,122.3,137.8,7,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2019.pdf,317.2,317.2,0.0,khop
-2017/18,Schalke 04,4.0,47.0,91.0,7,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2019.pdf,243.8,142.0,-41.76,LECH - xem lai PDF
+2017/18,Schalke 04,47.0,91.0,105.8,7,sua_tay_doi_chieu_PDF,nguon_goc/deloitte_money_league/DFML_2019.pdf,243.8,243.8,0.0,khop
 2017/18,Everton,18.9,160.0,34.0,7,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2019.pdf,212.9,212.9,0.0,khop
 2017/18,Newcastle United,27.0,142.7,31.8,7,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2019.pdf,201.5,201.5,0.0,khop
 2017/18,West Ham United,27.7,133.8,36.4,7,bang_tong_hop,nguon_goc/deloitte_money_league/DFML_2019.pdf,197.9,197.9,0.0,khop
-2017/18,Zenit Saint Petersburg,114.7,70.7,91.9,35,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2019.pdf,167.8,277.3,65.26,LECH - xem lai PDF
+2017/18,Zenit Saint Petersburg,9.5,13.4,144.9,35,sua_tay_doi_chieu_PDF,nguon_goc/deloitte_money_league/DFML_2019.pdf,167.8,167.8,0.0,khop
 2018/19,Barcelona,159.2,298.1,383.5,12,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2020.pdf,840.8,840.8,0.0,khop
 2018/19,Real Madrid,144.8,257.9,354.6,14,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2020.pdf,757.3,757.3,0.0,khop
 2018/19,Manchester United,120.6,273.7,317.2,16,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2020.pdf,711.5,711.5,0.0,khop
@@ -87,23 +87,23 @@
 2018/19,Chelsea,75.6,227.1,210.4,28,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2020.pdf,513.1,513.1,0.0,khop
 2018/19,Juventus,65.6,208.5,185.6,30,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2020.pdf,459.7,459.7,0.0,khop
 2018/19,Arsenal,109.2,210.6,125.8,36,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2020.pdf,445.2,445.6,0.09,khop
-2018/19,Borussia Dortmund,59.6,167.3,150.2,38,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2020.pdf,371.7,377.1,1.45,LECH - xem lai PDF
+2018/19,Borussia Dortmund,59.6,167.3,150.2,38,sua_tay_doi_chieu_PDF,nguon_goc/deloitte_money_league/DFML_2020.pdf,371.7,377.1,1.45,khop PDF (Wikipedia ghi tong khac)
 2018/19,Internazionale,50.9,159.2,154.5,42,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2020.pdf,364.6,364.6,0.0,khop
 2018/19,Schalke 04,53.6,161.1,110.1,44,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2020.pdf,324.8,324.8,0.0,khop
 2018/19,Roma,31.8,144.5,54.7,46,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2020.pdf,231.0,231.0,0.0,khop
 2018/19,West Ham United,30.8,144.5,41.1,50,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2020.pdf,216.4,216.4,0.0,khop
 2019/20,Barcelona,126.4,248.5,340.2,14,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,713.4,715.1,0.24,khop
 2019/20,Real Madrid,108.2,224.0,359.6,16,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,691.8,691.8,0.0,khop
-2019/20,Bayern Munich,63.9,70.3,360.5,18,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,634.1,494.7,-21.98,LECH - xem lai PDF
+2019/20,Bayern Munich,70.3,203.3,360.5,18,sua_tay_doi_chieu_PDF,nguon_goc/deloitte_money_league/DFML_2021.pdf,634.1,634.1,0.0,khop
 2019/20,Manchester United,98.8,159.9,321.7,20,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,580.4,580.4,0.0,khop
 2019/20,Liverpool,82.7,232.5,243.4,22,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,558.6,558.6,0.0,khop
 2019/20,Paris Saint-Germain,92.4,149.6,298.6,26,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,540.6,540.6,0.0,khop
 2019/20,Chelsea,62.1,208.2,199.4,28,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,469.7,469.7,0.0,khop
 2019/20,Tottenham Hotspur,107.7,155.0,183.0,30,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,445.7,445.7,0.0,khop
-2019/20,Juventus,240.6,42.3,188.9,32,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,398.9,471.8,18.28,LECH - xem lai PDF
+2019/20,Juventus,42.3,166.7,188.9,32,sua_tay_doi_chieu_PDF,nguon_goc/deloitte_money_league/DFML_2021.pdf,398.9,397.9,-0.25,khop
 2019/20,Arsenal,89.7,136.0,162.3,36,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,388.0,388.0,0.0,khop
 2019/20,Borussia Dortmund,46.3,169.8,149.6,38,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,365.7,365.7,0.0,khop
 2019/20,Internazionale,56.9,136.0,98.6,42,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,291.5,291.5,0.0,khop
 2019/20,Schalke 04,35.7,94.9,92.2,46,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,222.8,222.8,0.0,khop
-2019/20,Everton,97.7,13.6,86.7,48,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,212.0,198.0,-6.6,LECH - xem lai PDF
+2019/20,Everton,13.6,111.7,86.7,48,sua_tay_doi_chieu_PDF,nguon_goc/deloitte_money_league/DFML_2021.pdf,212.0,212.0,0.0,khop
 2019/20,Eintracht Frankfurt,38.6,91.0,44.4,54,trang_CLB_bieu_do_tron,nguon_goc/deloitte_money_league/DFML_2021.pdf,174.0,174.0,0.0,khop
