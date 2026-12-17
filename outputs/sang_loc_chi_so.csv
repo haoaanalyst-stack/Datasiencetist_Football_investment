@@ -1,0 +1,32 @@
+﻿chi_so,tru_cot,moi,huong_gia_thuyet,trong_pct,IC_hoc_h1,IC_thu_h1,IC_hoc_h2,IC_thu_h2,on_dinh_hoc_pct,so_mua_hoc,IC_hoc_h3,IC_thu_h3,IC_hoc_TB,IC_thu_TB,huong_theo_du_lieu,trung_voi,de_xuat
+elo,P1_thanh_tich,True,1,0,0.395,0.253,0.427,0.27,100.0,6,0.45,0.245,0.424,0.256,,,GIỮ
+euro_games_3y,P1_thanh_tich,False,1,0,0.295,0.153,0.366,0.185,100.0,6,0.401,0.183,0.354,0.174,,,GIỮ
+ppg,P1_thanh_tich,False,1,0,0.327,0.314,0.348,0.313,100.0,6,0.362,0.297,0.345,0.308,,league_rank_pct (0.98),GIỮ
+league_rank_pct,P1_thanh_tich,False,1,0,0.328,0.317,0.348,0.309,100.0,6,0.361,0.291,0.345,0.306,,ppg (0.98),GIỮ
+elo_change_1y,P1_thanh_tich,True,1,13,0.187,0.26,0.178,0.212,100.0,6,0.175,0.161,0.18,0.211,,,GIỮ
+ppg_trend,P1_thanh_tich,False,1,15,0.149,0.233,0.126,0.158,100.0,6,0.101,0.106,0.126,0.165,,,GIỮ
+log_squad_value,P2_doi_hinh,False,1,0,0.34,0.145,0.395,0.181,100.0,6,0.419,0.174,0.385,0.167,,,GIỮ
+avg_age,P2_doi_hinh,False,-1,0,0.294,0.171,0.35,0.181,100.0,6,0.34,0.201,0.328,0.184,,,GIỮ
+squad_value_growth_2y,P2_doi_hinh,False,1,0,0.266,0.128,0.279,0.102,100.0,6,0.286,0.105,0.277,0.112,,,GIỮ
+u23_value_share,P2_doi_hinh,False,1,0,0.199,0.137,0.252,0.147,100.0,6,0.267,0.15,0.239,0.145,,,GIỮ
+u23_minutes_share,P2_doi_hinh,True,1,1,0.077,0.052,0.113,0.079,83.333,6,0.138,0.115,0.109,0.082,,,GIỮ
+relegation_scares_3y,P3_giai_dau,False,-1,0,0.263,0.189,0.254,0.2,100.0,6,0.251,0.152,0.256,0.18,,,GIỮ
+league_log_avg_value,P3_giai_dau,False,1,0,0.236,0.026,0.254,0.028,83.333,6,0.261,0.026,0.25,0.026,,,GIỮ
+league_balance,P3_giai_dau,True,0,0,-0.037,0.03,-0.033,0.006,50.0,6,-0.032,0.018,-0.034,0.018,-1.0,,BỎ (yếu)
+league_champions_5y,P3_giai_dau,True,0,29,-0.065,-0.042,-0.077,-0.039,100.0,3,-0.083,-0.003,-0.075,-0.028,-1.0,,GIỮ
+log_attendance,P4_nguoi_ham_mo,False,1,15,0.383,0.169,0.461,0.232,100.0,6,0.503,0.202,0.449,0.201,,,GIỮ
+stadium_fill,P4_nguoi_ham_mo,False,1,15,0.315,0.135,0.354,0.173,100.0,6,0.371,0.181,0.347,0.163,,,GIỮ
+attendance_growth,P4_nguoi_ham_mo,False,1,31,0.101,0.024,0.105,0.014,83.333,6,0.099,-0.052,0.102,-0.005,,,GIỮ
+sales_3y_ratio,P5_tai_chinh,False,1,0,0.232,0.109,0.309,0.139,100.0,6,0.342,0.132,0.295,0.127,,,GIỮ
+net_transfer_3y_ratio,P5_tai_chinh,False,1,0,-0.091,0.015,-0.06,0.003,83.333,6,-0.037,-0.023,-0.063,-0.002,,,NGƯỢC HƯỚNG - xem lại
+minutes_continuity,P6_dieu_hanh,True,1,21,0.206,0.077,0.233,0.072,100.0,6,0.236,0.114,0.225,0.088,,,GIỮ
+efficiency,P6_dieu_hanh,False,1,0,0.183,0.247,0.147,0.147,100.0,6,0.138,0.127,0.156,0.174,,,GIỮ
+manager_changes_3y,P6_dieu_hanh,False,-1,0,0.14,0.137,0.135,0.09,100.0,6,0.138,0.094,0.138,0.107,,,GIỮ
+star_dependence,P7_rui_ro,False,-1,0,-0.044,0.002,-0.056,-0.01,83.333,6,-0.055,-0.062,-0.052,-0.023,,,NGƯỢC HƯỚNG - xem lại
+ppg_volatility,P7_rui_ro,False,-1,28,-0.017,-0.007,-0.071,-0.032,80.0,5,-0.102,-0.085,-0.063,-0.041,,,NGƯỢC HƯỚNG - xem lại
+wiki_log_views_vi,P7_thuong_hieu,True,1,21,0.375,0.125,0.412,0.16,100.0,4,0.404,0.164,0.397,0.15,,,GIỮ
+wiki_log_views_en,P7_thuong_hieu,True,1,28,0.29,0.148,0.309,0.174,100.0,4,0.321,0.177,0.307,0.166,,,GIỮ
+wiki_views_growth,P7_thuong_hieu,True,1,53,-0.18,0.043,-0.186,0.046,100.0,2,-0.156,0.063,-0.174,0.051,,,chưa đủ mùa để kết luận
+fx_change_3y,lop_rui_ro,True,1,2,0.13,0.089,0.169,0.114,83.333,6,0.176,0.124,0.158,0.109,,,GIỮ
+fx_volatility_3y,lop_rui_ro,True,-1,2,0.079,-0.009,0.083,-0.028,83.333,6,0.101,-0.037,0.088,-0.025,,,GIỮ
+top_scorer_goal_share,lop_rui_ro,True,-1,1,0.019,0.061,0.039,0.068,83.333,6,0.05,0.077,0.036,0.069,,,BỎ (yếu)

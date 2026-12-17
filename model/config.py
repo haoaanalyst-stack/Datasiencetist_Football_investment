@@ -46,7 +46,75 @@ BACKTEST_HORIZON = 2                 # kiểm chứng: giá trị đội hình t
 # direction = +1: càng cao càng tốt; -1: càng thấp càng tốt
 # Mỗi chỉ số được đổi sang thang 0-100 bằng thứ hạng phần trăm trong cùng mùa,
 # điểm trụ cột = trung bình các chỉ số, điểm tổng = trung bình có trọng số các trụ cột.
+# ----- Bộ chỉ số BẢN 2 (sau sàng lọc bước 2.5, chốt 17/12/2026) -----
+# Giữ/bỏ quyết định CHỈ dựa trên giai đoạn học 2013-2018 (xem outputs/sang_loc_chi_so.csv).
+# Bỏ: ppg (trùng 98% với league_rank_pct), net_transfer_3y_ratio và ppg_volatility (ngược hướng, yếu),
+#     league_balance, top_scorer_goal_share, league_champions_5y (yếu / quá ít mùa).
+# star_dependence: ngược hướng nhưng ổn định -> chuyển sang lớp Rủi ro (RISK_LAYER), không vào điểm Tiềm năng.
+# Tỷ giá (fx_change_3y, fx_volatility_3y): bạn chốt 18/12/2026 chuyển sang lớp Rủi ro sau ablation 3.3
+#     (là rủi ro chứ không phải tiềm năng; trọng số học được chỉ ~5%; bỏ đi dự báo tốt hơn nhẹ).
+# Trụ cột Thương hiệu sẽ là P7_thuong_hieu (thêm khi có dữ liệu Wikipedia).
 PILLARS = {
+    "P1_thanh_tich": {
+        "ten": "Thành tích",
+        "chi_so": {
+            "elo": +1,                    # hệ số Elo tại ngày chốt (sức mạnh thật, tính cả đối thủ)
+            "elo_change_1y": +1,          # Elo thay đổi so với 1 năm trước
+            "league_rank_pct": +1,        # vị trí trong giải (1 = vô địch)
+            "euro_games_3y": +1,          # số trận cúp châu Âu 3 mùa gần nhất
+            "ppg_trend": +1,              # điểm/trận mùa này - trung bình 3 mùa trước
+        },
+    },
+    "P2_doi_hinh": {
+        "ten": "Tài sản đội hình",
+        "chi_so": {
+            "log_squad_value": +1,        # tổng giá trị đội hình (log)
+            "squad_value_growth_2y": +1,  # tăng trưởng giá trị đội hình 2 mùa qua
+            "u23_value_share": +1,        # % giá trị nằm ở cầu thủ <= 23 tuổi
+            "u23_minutes_share": +1,      # % số phút do cầu thủ <= 23 tuổi đá
+            "avg_age": -1,                # tuổi trung bình (trẻ hơn = còn tăng giá)
+        },
+    },
+    "P3_giai_dau": {
+        "ten": "Sức mạnh giải đấu",
+        "chi_so": {
+            "league_log_avg_value": +1,   # giá trị đội hình TB của giải (đại diện tiền bản quyền)
+            "relegation_scares_3y": -1,   # số mùa nằm trong nhóm 3 đội cuối (3 mùa)
+        },
+    },
+    "P4_nguoi_ham_mo": {
+        "ten": "Người hâm mộ",
+        "chi_so": {
+            "log_attendance": +1,         # khán giả trung bình sân nhà (log)
+            "stadium_fill": +1,           # khán giả TB / khán giả cao nhất mùa
+            "attendance_growth": +1,      # tăng trưởng khán giả so với 3 mùa trước
+        },
+    },
+    "P5_tai_chinh": {
+        "ten": "Tài chính (ước tính qua chuyển nhượng)",
+        "chi_so": {
+            "sales_3y_ratio": +1,         # tiền bán cầu thủ 3 mùa / giá trị đội hình
+        },
+    },
+    "P6_dieu_hanh": {
+        "ten": "Hiệu quả điều hành",
+        "chi_so": {
+            "manager_changes_3y": -1,     # số lần thay HLV trong 3 mùa
+            "efficiency": +1,             # thành tích vượt mức "đáng lẽ" theo giá trị đội hình
+            "minutes_continuity": +1,     # % số phút do cầu thủ đã đá cho CLB mùa trước
+        },
+    },
+}
+
+# Chỉ số dùng ở lớp RỦI RO (Giai đoạn 5), không cộng vào điểm Tiềm năng
+RISK_LAYER = {
+    "star_dependence": "% giá trị nằm ở 3 cầu thủ đắt nhất (rủi ro tập trung: bán/chấn thương 1 người là mất nhiều)",
+    "fx_change_3y": "đồng tiền của giải tăng/mất giá so với € trong 3 năm (âm = mất giá, vd. lira Thổ Nhĩ Kỳ)",
+    "fx_volatility_3y": "độ biến động tỷ giá 3 năm (0 với các giải dùng €)",
+}
+
+# ----- Bộ chỉ số BẢN 1 (trước sàng lọc) - giữ lại để so sánh ở bước 3.1 -----
+PILLARS_V1 = {
     "P1_thanh_tich": {
         "ten": "Thành tích",
         "chi_so": {
@@ -103,7 +171,10 @@ PILLARS = {
     },
 }
 
-# Trọng số mặc định: bằng nhau. Có thể đổi cho khẩu vị riêng (tổng không cần = 1).
+# Trọng số: chốt cách "HỌC TỪ DỮ LIỆU" ở bước 3.2 (17/12/2026), xem scoring.data_weights.
+# Trụ cột dự báo tốt hơn trong quá khứ thì nặng hơn; học lại mỗi lần chạy từ các mùa đã biết kết quả.
+# WEIGHTS (bằng nhau) chỉ còn dùng để so sánh và để chấm điểm trụ cột trước khi gộp.
+WEIGHT_METHOD = "hoc_tu_du_lieu"
 WEIGHTS = {k: 1.0 for k in PILLARS}
 
 # Các khía cạnh CHƯA có dữ liệu -> ghi rõ trong báo cáo, bổ sung sau.

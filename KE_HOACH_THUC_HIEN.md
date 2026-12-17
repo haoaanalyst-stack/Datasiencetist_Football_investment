@@ -101,7 +101,7 @@ Ký hiệu: ⭐ quan trọng nhất · ⬜ chưa làm · 🟡 đang làm · ✅ 
 | Thành tích & đội hình | ✅ điểm/trận, xu hướng, cúp châu Âu, giá trị, tuổi, % cầu thủ trẻ · ➕ **hệ số Elo** · ➕ phụ thuộc ngôi sao theo phút thi đấu và bàn thắng |
 | Giải đấu | ✅ độ giàu của giải, rủi ro xuống hạng quá khứ · ➕ mức cạnh tranh (số nhà vô địch khác nhau, chênh điểm) |
 | Người hâm mộ | ✅ khán giả, % lấp đầy, tăng trưởng |
-| **Thương hiệu** | ➕ ⭐ **lượt xem Wikipedia** (từ 2015): mức, tăng trưởng, % lượt xem từ nước ngoài |
+| **Thương hiệu** | ➕ ⭐ **lượt xem Wikipedia tiếng Anh + tiếng Việt** (từ 2015): quy mô toàn cầu, đà tăng, sức hút tại Việt Nam (chốt 17/12/2026) |
 | Ban điều hành | ✅ số lần thay HLV, hiệu quả chi tiêu · ➕ ổn định giám đốc thể thao (nếu đủ dữ liệu) |
 | Rủi ro & quy định | ✅ phụ thuộc 3 cầu thủ đắt nhất, biến động phong độ · ➕ rủi ro tỷ giá (GBP, TRY, DKK) |
 | Khả năng thoái vốn | ✅ EV/doanh thu (CLB lớn) · ➕ thương vụ mua bán CLB thật (nhập tay) |
@@ -109,19 +109,19 @@ Ký hiệu: ⭐ quan trọng nhất · ⬜ chưa làm · 🟡 đang làm · ✅ 
 | Bước | Việc | Xong khi |
 |---|---|---|
 | [ ] 2.1 | ⭐ Tải **lượt xem Wikipedia** của 204 CLB (API miễn phí của Wikimedia), tạo trụ cột Thương hiệu | Trụ cột P8 trong bảng |
-| [ ] 2.2 | ⭐ Tính **hệ số Elo** cho mọi đội từ kết quả trận đấu 2012–2026 | Elo cuối mỗi mùa cho mọi CLB |
-| [ ] 2.3 | Chỉ số từ `appearances.csv`: phụ thuộc ngôi sao theo phút thi đấu và bàn thắng, số phút của cầu thủ trẻ | 2–3 chỉ số mới |
-| [ ] 2.4 | Mức cạnh tranh giải, rủi ro tỷ giá, lương/doanh thu theo giải | Chỉ số mới |
-| [ ] 2.5 | ⭐ **Sàng lọc chỉ số**: đo khả năng dự báo của **từng** chỉ số (tương quan với tăng giá trị h năm sau, ổn định qua các mùa không). Bỏ chỉ số vô dụng, bỏ chỉ số trùng nhau (tương quan > 0,85) | Bảng "giữ / bỏ / lý do" cho mọi chỉ số |
+| [x] 2.2 | ⭐ Tính **hệ số Elo** cho mọi đội từ kết quả trận đấu 2012–2026 | Elo cuối mỗi mùa cho mọi CLB |
+| [x] 2.3 | Chỉ số từ `appearances.csv`: phụ thuộc ngôi sao theo phút thi đấu và bàn thắng, số phút của cầu thủ trẻ | 2–3 chỉ số mới |
+| [x] 2.4 | Mức cạnh tranh giải, rủi ro tỷ giá, lương/doanh thu theo giải | Chỉ số mới |
+| [x] 2.5 | ⭐ **Sàng lọc chỉ số**: đo khả năng dự báo của **từng** chỉ số (tương quan với tăng giá trị h năm sau, ổn định qua các mùa không). Bỏ chỉ số vô dụng, bỏ chỉ số trùng nhau (tương quan > 0,85) | Bảng "giữ / bỏ / lý do" cho mọi chỉ số |
 
 ### GIAI ĐOẠN 3: Lớp 2, chấm điểm chất lượng (8 giờ)
 
 | Bước | Việc | Xong khi |
 |---|---|---|
 | [ ] 3.1 | Chấm lại 8 trụ cột với bộ chỉ số mới | Bảng điểm phiên bản 2 |
-| [ ] 3.2 | So sánh 4 cách đặt trọng số: **bằng nhau, Entropy, học từ dữ liệu, theo kỳ hạn** | Bảng so sánh, chọn 1 cách |
-| [ ] 3.3 | **Ablation**: bỏ lần lượt từng trụ cột xem kết quả giảm bao nhiêu | Biết trụ cột nào quan trọng |
-| [ ] 3.4 | **Độ nhạy**: thay trọng số ±20%, top 10 thay đổi bao nhiêu | Kết luận có vững không |
+| [x] 3.2 | So sánh 4 cách đặt trọng số: **bằng nhau, Entropy, học từ dữ liệu, theo kỳ hạn** | Bảng so sánh, chọn 1 cách |
+| [x] 3.3 | **Ablation**: bỏ lần lượt từng trụ cột xem kết quả giảm bao nhiêu | Biết trụ cột nào quan trọng |
+| [x] 3.4 | **Độ nhạy**: thay trọng số ±20%, top 10 thay đổi bao nhiêu | Kết luận có vững không |
 
 ### GIAI ĐOẠN 4: Lớp 3, dự báo tiềm năng theo kỳ hạn (12 giờ)
 
@@ -246,3 +246,14 @@ Kế hoạch xoay quanh mô hình, nhưng vẫn phủ đủ nội dung môn họ
 | 17/12/2026 | 1.1 xong: 9 dòng sửa tay đưa vào `scripts/trich_deloitte_pdf.py` (đọc từ `deloitte_sua_tay.csv`), 108/108 dòng khớp PDF; ảnh đối chiếu trong `outputs/doi_chieu_deloitte/` | Dortmund 2018/19: Wikipedia ghi 371.7, PDF ghi 377.1 → tin PDF |
 | 17/12/2026 | 1.3 xong: 58 tên ghép được (48 tự động, 10 ghép tay, đã soát từng tên), 11 tên ngoài 12 giải (MLS, Brazil, Nga) bỏ có lý do, 0 tên sót | Bỏ 1 dòng trống trong bảng Deloitte 2021/22 |
 | 17/12/2026 | 1.4 xong → **xong Giai đoạn 1**. `data/TU_DIEN_BIEN.md`: 44 cột bảng CLB × mùa + 12 cột Tầng 2, tỷ lệ trống và min/trung vị/max tính tự động | Phát hiện: 55/2.500 trường hợp (2%) giá trị đội hình mất > 80% sau 2 mùa (Vitesse, Salernitana...) do CLB rớt xuống giải dưới, ít cầu thủ được định giá → xử lý ở bước 4.1 |
+| 17/12/2026 | 2.2 xong: `model/elo.py`, Elo cho mọi CLB qua 69.106 trận (giải VĐQG + cúp châu Âu). Đoán đúng đội thắng 69,5%, log-loss 0,996 (đoán mò: 1,067) | Top Elo 2025/26: Bayern, Arsenal, Barcelona, PSG, Real Madrid |
+| 17/12/2026 | 2.1 đang tải: đổi sang **tiếng Anh + tiếng Việt** theo ý bạn (Wikipedia giới hạn tốc độ, tải đủ 10 ngôn ngữ mất ~6 giờ) | |
+| 17/12/2026 | 2.3 xong: `model/ra_san.py`, 3 chỉ số (bàn thắng phụ thuộc 1 người, % phút cầu thủ U23, % phút của người cũ). 21 CLB-mùa thiếu đội hình ra sân (độ phủ < 80%) để trống | vd. Atlético 2014/15 chỉ có vài trận trong dữ liệu |
+| 17/12/2026 | 2.4 xong: `model/giai_dau.py`, độ đồng đều giải, số nhà vô địch 5 mùa, biến động và mất giá tỷ giá (GBP, TRY, DKK so với €). Lương/doanh thu theo giải: báo cáo UEFA chỉ có 2–3 mùa gần nhất, không đủ để kiểm chứng quá khứ -> chỉ dùng để mô tả, không đưa vào điểm | Lira Thổ Nhĩ Kỳ mất ~63% giá trị so với € trong 3 năm tới 06/2026 |
+| 17/12/2026 | 2.5 xong (trừ Thương hiệu, chờ tải Wikipedia): bạn duyệt danh sách giữ/bỏ. Bỏ ppg (trùng), chuyển nhượng ròng, biến động phong độ, độ đồng đều giải, bàn thắng phụ thuộc 1 người, số nhà vô địch; phụ thuộc ngôi sao chuyển sang lớp Rủi ro | Biến động tỷ giá đảo chiều ở giai đoạn thử nhưng vẫn giữ theo luật (không sửa sau khi xem đề thi) |
+| 17/12/2026 | 3.1 (chưa có Thương hiệu): `model/so_sanh_ban_diem.py`. Spearman giai đoạn học 0,468 → 0,510; **giai đoạn thử 0,299 → 0,281** (gần như bằng). Top 10 giữ 7/10 | Bản 2 tốt hơn ở giai đoạn học là do tự chọn chỉ số; ở giai đoạn thử không hơn. Trụ cột yếu ở giai đoạn thử: Tỷ giá 0,04, Đội hình 0,13 → để 3.2 (trọng số) và 3.3 (ablation) xử lý |
+| 17/12/2026 | Bạn chốt giữ bản 2. 3.2 đã chạy (`model/trong_so.py`, walk-forward, chưa có Thương hiệu): Spearman TB 3 kỳ hạn: bằng nhau 0,279; Entropy 0,268; học từ dữ liệu 0,288; theo kỳ hạn 0,291. Chờ bạn chọn | Học từ dữ liệu hơn bằng nhau ở 13/15 mùa thử; tự hạ trọng số Tỷ giá xuống ~5% |
+| 18/12/2026 | Bạn chốt trọng số **Học từ dữ liệu**. Đã đưa vào mô hình chính: `scoring.data_weights` + `walk_forward_fips`; `run_model.py` dùng làm FIPS chính, giữ FIPS_bang_nhau để so | |
+| 18/12/2026 | 3.3 (`model/do_vung.py`): bỏ Thành tích làm dự báo giảm mạnh nhất (−0,045); bỏ Giải đấu (+0,010 / +0,017) hoặc Tỷ giá (+0,006 / +0,005) lại tăng nhẹ. Chờ bạn quyết | Chênh lệch nhỏ, cùng chiều ở cả 2 giai đoạn |
+| 18/12/2026 | 3.4 xong: đổi từng trọng số ±20% → top 10 giữ 10/10; 1.000 lần đổi ngẫu nhiên → TB 9,7/10, tệ nhất 9/10 | Xếp hạng rất vững; Lyon (hạng 10) ở ranh giới, vào top 10 ở 79% số lần |
+| 18/12/2026 | Bạn chốt: **Tỷ giá chuyển sang lớp Rủi ro**, giữ Giải đấu. Còn 6 trụ cột (+ Thương hiệu sắp thêm làm P7; Tầng 2 trở lại P8, P9). Chạy lại: Spearman giai đoạn 2019–23 = 0,295 (trước 0,289). Độ nhạy: TB giữ 9,4/10 top 10, tệ nhất 8/10 | Top 10: Stuttgart, Leipzig, Frankfurt, Brugge, Lens, Dortmund, Porto, Bournemouth, Bayern, Benfica (Benfica ở ranh giới, 60%) |

@@ -12,7 +12,12 @@ import pandas as pd
 from config import EUROPEAN_CUPS, FIRST_SEASON, LEAGUES, LOOKBACK, RAW, SCORE_SEASON
 
 COVID_SEASON = 2020   # 2020/21: phần lớn trận không có khán giả
+# Mùa bỏ số liệu khán giả: 2020/21 (không khán giả) và 2021/22 (mỗi nước hạn chế một mức: Anh mở hoàn toàn,
+# Đức/Ý chỉ lấp ~55% sân) -> so khán giả giữa các giải trong mùa này là sai.
+NO_FAN_SEASONS = [COVID_SEASON, 2021]
 COVID_EXTENDED_SEASON = 2019   # 2019/20: mùa giải kéo dài tới tháng 8/2020
+SQUAD_SIZE = 25       # danh sách đăng ký tối đa của UEFA / Premier League
+MIN_SPELL_GAMES = 3   # HLV phải dẫn >= 3 trận liên tiếp mới tính là một "nhiệm kỳ"
 
 
 def _cutoff(season: int) -> pd.Timestamp:
@@ -47,7 +52,8 @@ def load_raw():
                              usecols=["player_id", "date", "market_value_in_eur", "current_club_id"],
                              parse_dates=["date"])
     transfers = pd.read_csv(RAW / "transfers.csv",
-                            usecols=["transfer_season", "transfer_date", "from_club_id", "to_club_id", "transfer_fee"],
+                            usecols=["player_id", "transfer_season", "transfer_date", "from_club_id", "to_club_id",
+                                     "transfer_fee"],
                             parse_dates=["transfer_date"])
     return games, club_games, clubs, players, valuations, transfers
 
@@ -84,7 +90,7 @@ def league_tables(games, club_games):
     # vì đó là sức chứa HIỆN TẠI (sai cho CLB từng đổi sân: Tottenham, Barcelona, Everton...).
     att["peak_attendance"] = att["max"].where(att.avg_attendance.notna())
     tab = tab.merge(att[["avg_attendance", "peak_attendance"]].reset_index(), on=["club_id", "season"], how="left")
-    tab.loc[tab.season == COVID_SEASON, ["avg_attendance", "peak_attendance"]] = np.nan
+    tab.loc[tab.season.isin(NO_FAN_SEASONS), ["avg_attendance", "peak_attendance"]] = np.nan
 
     # Thứ tự HLV theo ngày (để đếm số lần thay HLV)
     managers = cg[["club_id", "season", "date", "own_manager_name"]].dropna()
@@ -92,15 +98,33 @@ def league_tables(games, club_games):
 
 
 def manager_changes(tab, managers):
-    """Số lần đổi HLV trong 3 mùa gần nhất (tính cả lúc chuyển mùa)."""
-    managers = managers.sort_values(["club_id", "date"])
-    out = []
-    for (club, season) in tab[["club_id", "season"]].itertuples(index=False):
-        m = managers[(managers.club_id == club) &
-                     managers.season.between(season - LOOKBACK + 1, season)].own_manager_name
-        out.append(int((m != m.shift()).sum() - 1) if len(m) else np.nan)
-    tab["manager_changes_3y"] = out
-    return tab
+    """Số lần thay HLV trong 3 mùa gần nhất (mùa s-2 .. s).
+
+    Chỉ tính "nhiệm kỳ" thật: HLV dẫn >= MIN_SPELL_GAMES trận liên tiếp. Trợ lý ngồi thay 1-2 trận
+    (HLV chính bị treo giò, tạm quyền ngắn) không tính. Ví dụ Galatasaray 2012-2015: tên trong biên bản
+    đổi 15 lần (Terim bị cấm chỉ đạo nhiều trận) nhưng thực tế chỉ 3 lần thay HLV.
+    Lần thay được tính vào mùa của trận đầu tiên HLV mới dẫn dắt.
+    """
+    m = managers.sort_values(["club_id", "date"])
+    run_id = (m.own_manager_name != m.groupby("club_id").own_manager_name.shift()).cumsum()
+    runs = (m.assign(run=run_id).groupby("run")
+             .agg(club_id=("club_id", "first"), season=("season", "first"),
+                  name=("own_manager_name", "first"), n=("date", "size")))
+    runs = runs[runs.n >= MIN_SPELL_GAMES]
+    # Bỏ quãng ngắt: A - (trợ lý 2 trận) - A lại là một nhiệm kỳ của A
+    runs = runs[runs.name != runs.groupby("club_id").name.shift()]
+    changes = runs[runs.groupby("club_id").cumcount() > 0].groupby(["season", "club_id"]).size()
+
+    seasons = range(tab.season.min() - LOOKBACK + 1, tab.season.max() + 1)
+    wide = changes.unstack("club_id").reindex(seasons).fillna(0)
+    total = wide.rolling(LOOKBACK, min_periods=1).sum()
+    # CLB không có tên HLV nào trong 3 mùa -> để trống thay vì 0
+    seen = (managers.groupby(["season", "club_id"]).size().unstack("club_id")
+                    .reindex(index=seasons, columns=wide.columns.union(tab.club_id.unique())).notna()
+                    .astype(float))
+    total = total.reindex(columns=seen.columns).fillna(0).where(seen.rolling(LOOKBACK, min_periods=1).max() > 0)
+    out = total.stack(future_stack=True).rename("manager_changes_3y").reset_index()
+    return tab.merge(out, on=["season", "club_id"], how="left")
 
 
 def euro_games(games, club_games):
@@ -111,19 +135,31 @@ def euro_games(games, club_games):
 
 
 # ------------------------------------------------------------ giá trị đội hình
-def squad_values(valuations, players, seasons):
+def squad_values(valuations, players, seasons, transfers):
     """Giá trị đội hình của mọi CLB tại ngày chốt mỗi mùa.
 
-    Với mỗi cầu thủ: lấy định giá gần nhất trong vòng 12 tháng trước ngày chốt,
-    gán cho CLB cầu thủ đang khoác áo lúc được định giá.
+    Với mỗi cầu thủ: lấy định giá gần nhất trong vòng 12 tháng trước ngày chốt.
+    CLB của cầu thủ = CLB lúc được định giá, TRỪ KHI sau đó (và trước ngày chốt) có chuyển nhượng:
+    khi đó tính cho CLB mới (giải nghệ / tự do cũng là "chuyển đi", nên rời khỏi CLB cũ).
+    Mỗi CLB chỉ tính SQUAD_SIZE (25) cầu thủ giá trị nhất: mức Transfermarkt định giá cầu thủ trẻ,
+    dự bị thay đổi theo năm (trung vị 30 người/CLB năm 2012, 46 năm 2022, 27 năm 2025), nên tính
+    tất cả thì tuổi, % cầu thủ trẻ và tổng giá trị không so được giữa các mùa.
     """
     dob = players.set_index("player_id").date_of_birth
+    tr = (transfers.dropna(subset=["transfer_date", "to_club_id"])
+                   .sort_values("transfer_date")[["player_id", "transfer_date", "to_club_id"]])
     rows = []
     for s in seasons:
         cut = _cutoff(s)
         v = valuations[(valuations.date <= cut) & (valuations.date > cut - pd.Timedelta(days=365))]
         v = v.sort_values("date").drop_duplicates("player_id", keep="last")
-        v = v[v.market_value_in_eur > 0].copy()
+        v = v[v.market_value_in_eur > 0]
+        last_move = tr[tr.transfer_date <= cut].drop_duplicates("player_id", keep="last")
+        v = v.merge(last_move, on="player_id", how="left")
+        moved = v.transfer_date > v.date
+        v.loc[moved, "current_club_id"] = v.loc[moved, "to_club_id"]
+        v = (v.sort_values("market_value_in_eur", ascending=False)
+              .groupby("current_club_id").head(SQUAD_SIZE).copy())
         v["age"] = (cut - v.player_id.map(dob)).dt.days / 365.25
         v["u23_value"] = v.market_value_in_eur.where(v.age <= 23, 0)
         g = v.groupby("current_club_id")
@@ -181,7 +217,7 @@ def build_panel() -> pd.DataFrame:
     print(f"  Bảng xếp hạng: {len(tab):,} dòng CLB x mùa")
 
     value_seasons = list(range(FIRST_SEASON - 2, SCORE_SEASON + 1))
-    sv = squad_values(valuations, players, value_seasons)
+    sv = squad_values(valuations, players, value_seasons, transfers)
     print(f"  Giá trị đội hình: {sv.season.nunique()} mùa")
 
     panel = tab.merge(sv, on=["club_id", "season"], how="left")
@@ -253,3 +289,24 @@ def future_value_growth(panel: pd.DataFrame, sv: pd.DataFrame, horizon: int) -> 
     m = panel[["club_id", "season", "squad_value"]].merge(
         fut.rename(columns={"squad_value": "future_value"}), on=["club_id", "season"], how="left")
     return pd.Series(np.log(m.future_value / m.squad_value).values, index=panel.index)
+
+
+def build_panel_full():
+    """Bảng CLB x mùa ĐẦY ĐỦ = build_panel() + các chỉ số mới của Giai đoạn 2
+    (Elo, dữ liệu ra sân, giải đấu và tỷ giá, thương hiệu Wikipedia)."""
+    from elo import build_elo
+    from giai_dau import fx_risk, league_competition
+    from ra_san import appearance_features
+    panel, sv = build_panel()
+    elo, _ = build_elo(sv, _cutoff)
+    p = (panel.merge(elo, on=["club_id", "season"], how="left")
+              .merge(appearance_features(), on=["club_id", "season"], how="left")
+              .merge(league_competition(panel), on=["competition_id", "season"], how="left")
+              .merge(fx_risk(panel, _cutoff), on=["competition_id", "season"], how="left"))
+    try:
+        from thuong_hieu import brand_features
+        p = p.merge(brand_features(panel), on=["club_id", "season"], how="left")
+    except FileNotFoundError:
+        print("  (chưa có dữ liệu Wikipedia -> bỏ qua chỉ số Thương hiệu)")
+    print(f"  Thêm chỉ số Giai đoạn 2: {p.shape[1] - panel.shape[1]} cột")
+    return p, sv

@@ -1,0 +1,230 @@
+diff --git a/goi_y_dau_tu.py b/goi_y_dau_tu.py
+index bcdcd07..6c2ab5a 100644
+--- a/goi_y_dau_tu.py
++++ b/goi_y_dau_tu.py
+@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "model"))
+ import pandas as pd  # noqa: E402
+ 
+ from config import OUTPUTS, PILLARS, SCORE_SEASON  # noqa: E402  (config cũng bật in tiếng Việt)
+-from features import build_panel  # noqa: E402
++from features import build_panel_full  # noqa: E402
+ from horizon import (GROUP_NAMES, MAX_HORIZON, evaluate, fit_and_predict, group_history,  # noqa: E402
+                      prepare, safe_check)
+ 
+@@ -51,8 +51,8 @@ def strongest(row) -> str:
+ 
+ def main():
+     h = ask_years()
+-    print(f"\nĐang phân tích cho kỳ hạn {h} năm (mất khoảng 20 giây)...")
+-    panel, sv = build_panel()
++    print(f"\nĐang phân tích cho kỳ hạn {h} năm (mất khoảng 1-2 phút)...")
++    panel, sv = build_panel_full()
+     d = prepare(panel, sv, h)
+     ev, oos = evaluate(d, h)
+     hist = group_history(oos)
+diff --git a/model/config.py b/model/config.py
+index b989e31..d7997a7 100644
+--- a/model/config.py
++++ b/model/config.py
+@@ -46,7 +46,77 @@ BACKTEST_HORIZON = 2                 # kiểm chứng: giá trị đội hình t
+ # direction = +1: càng cao càng tốt; -1: càng thấp càng tốt
+ # Mỗi chỉ số được đổi sang thang 0-100 bằng thứ hạng phần trăm trong cùng mùa,
+ # điểm trụ cột = trung bình các chỉ số, điểm tổng = trung bình có trọng số các trụ cột.
++# ----- Bộ chỉ số BẢN 2 (sau sàng lọc bước 2.5, chốt 17/12/2026) -----
++# Giữ/bỏ quyết định CHỈ dựa trên giai đoạn học 2013-2018 (xem outputs/sang_loc_chi_so.csv).
++# Bỏ: ppg (trùng 98% với league_rank_pct), net_transfer_3y_ratio và ppg_volatility (ngược hướng, yếu),
++#     league_balance, top_scorer_goal_share, league_champions_5y (yếu / quá ít mùa).
++# star_dependence: ngược hướng nhưng ổn định -> chuyển sang lớp Rủi ro (RISK_LAYER), không vào điểm Tiềm năng.
+ PILLARS = {
++    "P1_thanh_tich": {
++        "ten": "Thành tích",
++        "chi_so": {
++            "elo": +1,                    # hệ số Elo tại ngày chốt (sức mạnh thật, tính cả đối thủ)
++            "elo_change_1y": +1,          # Elo thay đổi so với 1 năm trước
++            "league_rank_pct": +1,        # vị trí trong giải (1 = vô địch)
++            "euro_games_3y": +1,          # số trận cúp châu Âu 3 mùa gần nhất
++            "ppg_trend": +1,              # điểm/trận mùa này - trung bình 3 mùa trước
++        },
++    },
++    "P2_doi_hinh": {
++        "ten": "Tài sản đội hình",
++        "chi_so": {
++            "log_squad_value": +1,        # tổng giá trị đội hình (log)
++            "squad_value_growth_2y": +1,  # tăng trưởng giá trị đội hình 2 mùa qua
++            "u23_value_share": +1,        # % giá trị nằm ở cầu thủ <= 23 tuổi
++            "u23_minutes_share": +1,      # % số phút do cầu thủ <= 23 tuổi đá
++            "avg_age": -1,                # tuổi trung bình (trẻ hơn = còn tăng giá)
++        },
++    },
++    "P3_giai_dau": {
++        "ten": "Sức mạnh giải đấu",
++        "chi_so": {
++            "league_log_avg_value": +1,   # giá trị đội hình TB của giải (đại diện tiền bản quyền)
++            "relegation_scares_3y": -1,   # số mùa nằm trong nhóm 3 đội cuối (3 mùa)
++        },
++    },
++    "P4_nguoi_ham_mo": {
++        "ten": "Người hâm mộ",
++        "chi_so": {
++            "log_attendance": +1,         # khán giả trung bình sân nhà (log)
++            "stadium_fill": +1,           # khán giả TB / khán giả cao nhất mùa
++            "attendance_growth": +1,      # tăng trưởng khán giả so với 3 mùa trước
++        },
++    },
++    "P5_tai_chinh": {
++        "ten": "Tài chính (ước tính qua chuyển nhượng)",
++        "chi_so": {
++            "sales_3y_ratio": +1,         # tiền bán cầu thủ 3 mùa / giá trị đội hình
++        },
++    },
++    "P6_dieu_hanh": {
++        "ten": "Hiệu quả điều hành",
++        "chi_so": {
++            "manager_changes_3y": -1,     # số lần thay HLV trong 3 mùa
++            "efficiency": +1,             # thành tích vượt mức "đáng lẽ" theo giá trị đội hình
++            "minutes_continuity": +1,     # % số phút do cầu thủ đã đá cho CLB mùa trước
++        },
++    },
++    "P7_rui_ro": {
++        "ten": "An toàn tỷ giá",
++        "chi_so": {
++            "fx_change_3y": +1,           # đồng tiền của giải tăng/mất giá so với € trong 3 năm
++            "fx_volatility_3y": -1,       # độ biến động tỷ giá 3 năm
++        },
++    },
++}
++
++# Chỉ số dùng ở lớp RỦI RO (Giai đoạn 5), không cộng vào điểm Tiềm năng
++RISK_LAYER = {
++    "star_dependence": "% giá trị nằm ở 3 cầu thủ đắt nhất (rủi ro tập trung: bán/chấn thương 1 người là mất nhiều)",
++}
++
++# ----- Bộ chỉ số BẢN 1 (trước sàng lọc) - giữ lại để so sánh ở bước 3.1 -----
++PILLARS_V1 = {
+     "P1_thanh_tich": {
+         "ten": "Thành tích",
+         "chi_so": {
+diff --git a/model/features.py b/model/features.py
+index 57af998..8a933cb 100644
+--- a/model/features.py
++++ b/model/features.py
+@@ -253,3 +253,24 @@ def future_value_growth(panel: pd.DataFrame, sv: pd.DataFrame, horizon: int) ->
+     m = panel[["club_id", "season", "squad_value"]].merge(
+         fut.rename(columns={"squad_value": "future_value"}), on=["club_id", "season"], how="left")
+     return pd.Series(np.log(m.future_value / m.squad_value).values, index=panel.index)
++
++
++def build_panel_full():
++    """Bảng CLB x mùa ĐẦY ĐỦ = build_panel() + các chỉ số mới của Giai đoạn 2
++    (Elo, dữ liệu ra sân, giải đấu và tỷ giá, thương hiệu Wikipedia)."""
++    from elo import build_elo
++    from giai_dau import fx_risk, league_competition
++    from ra_san import appearance_features
++    panel, sv = build_panel()
++    elo, _ = build_elo(sv, _cutoff)
++    p = (panel.merge(elo, on=["club_id", "season"], how="left")
++              .merge(appearance_features(), on=["club_id", "season"], how="left")
++              .merge(league_competition(panel), on=["competition_id", "season"], how="left")
++              .merge(fx_risk(panel, _cutoff), on=["competition_id", "season"], how="left"))
++    try:
++        from thuong_hieu import brand_features
++        p = p.merge(brand_features(panel), on=["club_id", "season"], how="left")
++    except FileNotFoundError:
++        print("  (chưa có dữ liệu Wikipedia -> bỏ qua chỉ số Thương hiệu)")
++    print(f"  Thêm chỉ số Giai đoạn 2: {p.shape[1] - panel.shape[1]} cột")
++    return p, sv
+diff --git a/model/kiem_tra_ro_ri.py b/model/kiem_tra_ro_ri.py
+index 19155bb..7cdc048 100644
+--- a/model/kiem_tra_ro_ri.py
++++ b/model/kiem_tra_ro_ri.py
+@@ -10,7 +10,7 @@ import numpy as np
+ import pandas as pd
+ 
+ from config import EUROPEAN_CUPS, FIRST_SEASON, LEAGUES, PILLARS, RAW, SCORE_SEASON
+-from features import _cutoff, build_panel, future_value_growth
++from features import _cutoff, build_panel_full, future_value_growth
+ 
+ ket_qua = []
+ 
+@@ -98,7 +98,7 @@ def kiem_gia_tri_doi_hinh(sv):
+ 
+ if __name__ == "__main__":
+     print("KIỂM TRA RÒ RỈ THỜI GIAN\n" + "=" * 60)
+-    panel, sv = build_panel()
++    panel, sv = build_panel_full()
+     print()
+     kiem_tran_dau()
+     kiem_chuyen_nhuong()
+diff --git a/model/run_model.py b/model/run_model.py
+index 21795c7..6b8b8ee 100644
+--- a/model/run_model.py
++++ b/model/run_model.py
+@@ -10,7 +10,7 @@ import pandas as pd
+ 
+ from config import (BACKTEST_HORIZON, FIRST_SEASON, LOOKBACK, OUTPUTS, PILLARS,
+                     PROCESSED, SCORE_SEASON, WEIGHTS)
+-from features import build_panel, future_value_growth
++from features import build_panel_full, future_value_growth
+ from finance import build_finance
+ from scoring import backtest, learn_weights, score, weighted_total
+ from tier2 import PILLARS_T2, add_finance_features, forbes_growth, score_tier2
+@@ -33,7 +33,7 @@ def save(df, path):
+ 
+ def main():
+     print("1) Dựng bảng CLB x mùa")
+-    panel, sv = build_panel()
++    panel, sv = build_panel_full()
+     panel["future_growth"] = future_value_growth(panel, sv, BACKTEST_HORIZON)
+     save(panel, PROCESSED / "club_season_panel.csv")
+ 
+@@ -81,7 +81,7 @@ def main():
+     now["hang_trong_phan_khuc"] = now.groupby("phan_khuc_gia").FIPS.rank(ascending=False).astype(int)
+     keep = (["hang_FIPS", "club_name", "league_name", "phan_khuc_gia", "hang_trong_phan_khuc",
+              "gia_tri_doi_hinh_tr_eur", "FIPS", "FIPS_hoc"] + list(PILLARS)
+-            + ["rank", "ppg", "euro_games_3y", "avg_age", "avg_attendance", "stadium_fill",
++            + ["rank", "ppg", "elo", "euro_games_3y", "avg_age", "avg_attendance", "stadium_fill",
+                "star_dependence", "manager_changes_3y"])
+     rank_tbl = now[keep].round(1)
+     rank_tbl[["ppg", "stadium_fill", "star_dependence"]] = now[["ppg", "stadium_fill", "star_dependence"]].round(2)
+diff --git a/model/scoring.py b/model/scoring.py
+index 5038e79..a70354d 100644
+--- a/model/scoring.py
++++ b/model/scoring.py
+@@ -7,14 +7,14 @@ import pandas as pd
+ from config import PILLARS
+ 
+ 
+-def score(panel: pd.DataFrame, weights: dict) -> pd.DataFrame:
++def score(panel: pd.DataFrame, weights: dict, pillars: dict = PILLARS) -> pd.DataFrame:
+     """Thêm cột điểm từng trụ cột và cột FIPS (0-100) vào panel.
+ 
+     Mỗi chỉ số -> thứ hạng phần trăm trong cùng mùa (0-100, cao = tốt).
+     CLB thiếu một chỉ số thì trụ cột lấy trung bình các chỉ số còn lại.
+     """
+     out = panel.copy()
+-    for pk, p in PILLARS.items():
++    for pk, p in pillars.items():
+         cols = []
+         for ind, direction in p["chi_so"].items():
+             c = f"s_{ind}"
+diff --git a/model/tier2.py b/model/tier2.py
+index d302e74..b8c8a6a 100644
+--- a/model/tier2.py
++++ b/model/tier2.py
+@@ -10,14 +10,14 @@ from config import PILLARS
+ from scoring import weighted_total
+ 
+ PILLARS_T2 = {
+-    "P8_tai_chinh_that": {
++    "P9_tai_chinh_that": {
+         "ten": "Tài chính thật (Deloitte)",
+         "chi_so": {
+             "log_revenue": +1,            # doanh thu (log), mùa gần nhất đã công bố
+             "revenue_growth_3y": +1,      # tăng trưởng doanh thu 3 mùa
+         },
+     },
+-    "P9_dinh_gia": {
++    "P10_dinh_gia": {
+         "ten": "Định giá hấp dẫn (Forbes)",
+         "chi_so": {
+             "ev_revenue": -1,             # giá trị CLB / doanh thu: càng thấp càng "rẻ"

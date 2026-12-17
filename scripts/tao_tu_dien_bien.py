@@ -44,17 +44,17 @@ MO_TA = {
     "ppg_volatility": ("Rủi ro", "Độ biến động phong độ", "Độ lệch chuẩn ppg 5 mùa gần nhất (cần ≥ 3 mùa)", TM),
     "relegation_scares_3y": ("Giải đấu", "Số mùa nằm nhóm 3 đội cuối (hoặc không đá hạng nhất) trong 3 mùa", "Tổng bottom3 mùa s−2 … s", TM),
     # ---- Người hâm mộ ----
-    "avg_attendance": ("Người hâm mộ", "Khán giả trung bình sân nhà", "Trung bình các trận sân nhà có số liệu (cần ≥ 50% số trận). Mùa 2020/21 để trống (COVID)", TM),
+    "avg_attendance": ("Người hâm mộ", "Khán giả trung bình sân nhà", "Trung bình các trận sân nhà có số liệu (cần ≥ 50% số trận). Mùa 2020/21 và 2021/22 để trống (COVID: không khán giả, rồi mỗi nước hạn chế một mức)", TM),
     "peak_attendance": ("Người hâm mộ", "Khán giả trận đông nhất mùa", "Dùng làm 'sức chứa thực tế' của mùa đó", TM),
     "att_prev3_mean": ("Người hâm mộ", "Khán giả trung bình 3 mùa TRƯỚC", "Trung bình avg_attendance mùa s−3 … s−1", TM),
     "log_attendance": ("Người hâm mộ", "Quy mô khán giả (thang log)", "log(1 + avg_attendance)", TM),
     "stadium_fill": ("Người hâm mộ", "Mức lấp đầy sân", "avg_attendance / peak_attendance (không dùng sức chứa hiện tại vì sai cho CLB từng đổi sân)", TM),
     "attendance_growth": ("Người hâm mộ", "Tăng trưởng khán giả", "log(avg_attendance / att_prev3_mean)", TM),
     # ---- Đội hình ----
-    "squad_value": ("Đội hình", "Tổng giá trị đội hình (€)", "Cộng định giá gần nhất (trong 12 tháng trước ngày chốt) của mọi cầu thủ thuộc CLB lúc định giá", TM),
+    "squad_value": ("Đội hình", "Tổng giá trị đội hình (€)", "Cộng định giá gần nhất (trong 12 tháng trước ngày chốt) của 25 cầu thủ giá trị nhất thuộc CLB tại ngày chốt (cầu thủ chuyển đi sau lần định giá cuối thì tính cho CLB mới)", TM),
     "log_squad_value": ("Đội hình", "Giá trị đội hình (thang log)", "log(1 + squad_value)", TM),
-    "n_valued_players": ("Đội hình", "Số cầu thủ có định giá", "", TM),
-    "avg_age": ("Đội hình", "Tuổi trung bình cầu thủ có định giá", "Tính tại ngày chốt", TM),
+    "n_valued_players": ("Đội hình", "Số cầu thủ có định giá", "Tối đa 25 (danh sách đăng ký UEFA)", TM),
+    "avg_age": ("Đội hình", "Tuổi trung bình 25 cầu thủ giá trị nhất", "Tính tại ngày chốt", TM),
     "u23_value_share": ("Đội hình", "% giá trị đội hình nằm ở cầu thủ ≤ 23 tuổi", "Giá trị cầu thủ ≤ 23 / squad_value", TM),
     "squad_value_prev2": ("Đội hình", "Giá trị đội hình 2 mùa trước (€)", "squad_value mùa s−2 (kể cả khi CLB đá giải khác)", TM),
     "squad_value_growth_2y": ("Đội hình", "Tăng trưởng giá trị đội hình 2 mùa qua", "log(squad_value / squad_value_prev2)", TM),
@@ -68,7 +68,7 @@ MO_TA = {
     "sales_3y_ratio": ("Tài chính", "Khả năng 'bán cầu thủ ra tiền'", "sales_3y / squad_value", TM),
     # ---- Giải đấu, điều hành ----
     "league_log_avg_value": ("Giải đấu", "Độ giàu của giải", "Trung bình log_squad_value của các đội cùng giải, cùng mùa", TM),
-    "manager_changes_3y": ("Điều hành", "Số lần thay HLV trong 3 mùa", "Đếm số lần tên HLV đổi giữa các trận, mùa s−2 … s", TM),
+    "manager_changes_3y": ("Điều hành", "Số lần thay HLV trong 3 mùa", "Số lần đổi sang HLV mới dẫn ≥ 3 trận liên tiếp (trợ lý ngồi thay 1–2 trận không tính), mùa s−2 … s", TM),
     "efficiency": ("Điều hành", "Thành tích vượt mức 'đáng lẽ' theo tiền", "Phần dư hồi quy ppg ~ log_squad_value trong từng giải-mùa (dương = làm tốt hơn số tiền bỏ ra)", TM),
     # ---- Kết quả để kiểm chứng ----
     "future_growth": ("KẾT QUẢ (không dùng để chấm)", "Giá trị đội hình thay đổi sau 2 mùa", "log(squad_value mùa s+2 / squad_value mùa s). Chỉ dùng để kiểm chứng, KHÔNG đưa vào điểm", TM),

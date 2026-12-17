@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "model"))
 import pandas as pd  # noqa: E402
 
 from config import OUTPUTS, PILLARS, SCORE_SEASON  # noqa: E402  (config cũng bật in tiếng Việt)
-from features import build_panel  # noqa: E402
+from features import build_panel_full  # noqa: E402
 from horizon import (GROUP_NAMES, MAX_HORIZON, evaluate, fit_and_predict, group_history,  # noqa: E402
                      prepare, safe_check)
 
@@ -51,8 +51,8 @@ def strongest(row) -> str:
 
 def main():
     h = ask_years()
-    print(f"\nĐang phân tích cho kỳ hạn {h} năm (mất khoảng 20 giây)...")
-    panel, sv = build_panel()
+    print(f"\nĐang phân tích cho kỳ hạn {h} năm (mất khoảng 1-2 phút)...")
+    panel, sv = build_panel_full()
     d = prepare(panel, sv, h)
     ev, oos = evaluate(d, h)
     hist = group_history(oos)
@@ -75,7 +75,7 @@ def main():
         if v >= 1:
             print(f"  - {PILLARS[k]['ten']:<40s} {v:4.0f}%")
     for k in coef[coef < -0.02].index:
-        print(f"  - {PILLARS[k]['ten']:<40s} ngược chiều: CLB càng an toàn càng tăng giá chậm")
+        print(f"  - {PILLARS[k]['ten']:<40s} ngược chiều: điểm cao lại đi kèm tăng giá chậm hơn")
 
     # ----- Danh sách -----
     def show(df, title):

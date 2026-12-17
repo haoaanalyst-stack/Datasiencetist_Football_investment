@@ -7,14 +7,14 @@ import pandas as pd
 from config import PILLARS
 
 
-def score(panel: pd.DataFrame, weights: dict) -> pd.DataFrame:
+def score(panel: pd.DataFrame, weights: dict, pillars: dict = PILLARS) -> pd.DataFrame:
     """Thêm cột điểm từng trụ cột và cột FIPS (0-100) vào panel.
 
     Mỗi chỉ số -> thứ hạng phần trăm trong cùng mùa (0-100, cao = tốt).
     CLB thiếu một chỉ số thì trụ cột lấy trung bình các chỉ số còn lại.
     """
     out = panel.copy()
-    for pk, p in PILLARS.items():
+    for pk, p in pillars.items():
         cols = []
         for ind, direction in p["chi_so"].items():
             c = f"s_{ind}"
@@ -53,9 +53,29 @@ def backtest(scored: pd.DataFrame, target: str, seasons, cols) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def learn_weights(bt: pd.DataFrame, train_seasons) -> dict:
-    """Trọng số "học từ dữ liệu": trụ cột nào dự báo tốt hơn trong giai đoạn huấn luyện
-    thì nặng hơn (tỷ lệ với Spearman trung bình, trụ cột âm -> 0)."""
-    m = bt[bt.season.isin(train_seasons) & bt.diem.isin(PILLARS)].groupby("diem").spearman.mean()
-    m = m.clip(lower=0)
-    return (m / m.sum()).reindex(list(PILLARS)).fillna(0).to_dict()
+def data_weights(scored: pd.DataFrame, target: str, seasons, pillars: dict = PILLARS) -> dict:
+    """Trọng số "HỌC TỪ DỮ LIỆU" (cách đã chốt ở bước 3.2, ngày 17/12/2026):
+    trụ cột nào dự báo tốt hơn (Spearman trung bình theo mùa giữa điểm trụ cột và mục tiêu) thì nặng hơn;
+    trụ cột dự báo ngược -> 0. Chỉ dùng các mùa trong `seasons` (phải là mùa ĐÃ BIẾT kết quả)."""
+    P = list(pillars)
+    d = scored[scored.season.isin(list(seasons))].dropna(subset=[target])
+    if d.season.nunique() == 0:
+        return {k: 1 / len(P) for k in P}
+    ic = (d.groupby("season")
+            .apply(lambda g: g[P].corrwith(g[target], method="spearman"), include_groups=False).mean())
+    ic = ic.clip(lower=0)
+    if ic.sum() <= 0:
+        return {k: 1 / len(P) for k in P}
+    return (ic / ic.sum()).reindex(P).fillna(0).to_dict()
+
+
+def walk_forward_fips(scored: pd.DataFrame, target: str, horizon: int, first_learn: int,
+                      pillars: dict = PILLARS) -> pd.Series:
+    """FIPS theo trọng số học từ dữ liệu, KHÔNG NHÌN TRƯỚC: mùa t dùng trọng số học từ các mùa
+    first_learn .. t - horizon (đã biết kết quả). Chưa có mùa nào để học -> trọng số bằng nhau."""
+    out = pd.Series(np.nan, index=scored.index)
+    for t in sorted(scored.season.unique()):
+        w = data_weights(scored, target, range(first_learn, t - horizon + 1), pillars)
+        m = scored.season == t
+        out[m] = weighted_total(scored[m], w)
+    return out

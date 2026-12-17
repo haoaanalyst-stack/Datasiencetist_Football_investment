@@ -197,7 +197,7 @@ Tầng 1.
 | Người hâm mộ | 🟡 Một phần (P4) | Có khán giả đến sân. Thiếu mạng xã hội, lượt xem, độ tuổi và quốc gia của fan |
 | Thương hiệu và hình ảnh | 🔴 Chưa có | Cần dữ liệu nhà tài trợ, Brand Finance, sentiment báo chí |
 | Ban điều hành | 🟡 Ước tính (P6) | Có số lần thay HLV và hiệu quả dùng tiền. Thiếu cơ cấu sở hữu, mức độ minh bạch |
-| Rủi ro và quy định | 🟡 Một phần (P3, P7) | Có rủi ro xuống hạng và phụ thuộc ngôi sao. Thiếu án phạt FFP, luật sở hữu đa CLB |
+| Rủi ro và quy định | 🟡 Một phần (P3, lớp Rủi ro) | Có rủi ro xuống hạng, phụ thuộc ngôi sao, tỷ giá. Thiếu án phạt FFP, luật sở hữu đa CLB |
 | Khả năng thoái vốn | 🔴 Chưa có | Cần danh sách thương vụ mua bán CLB gần đây và mức định giá |
 
 ---
@@ -205,8 +205,8 @@ Tầng 1.
 ## 5. Tuỳ chỉnh
 
 Mọi cài đặt nằm trong `model/config.py`:
-- **Đổi trọng số theo khẩu vị đầu tư**: sửa `WEIGHTS`. Ví dụ thận trọng thì đặt
-  `"P7_rui_ro": 2.0`, mạo hiểm thì đặt `"P7_rui_ro": 0.5`.
+- **Trọng số**: mặc định học từ dữ liệu (`WEIGHT_METHOD`, xem `scoring.data_weights`).
+  Các chỉ số rủi ro (phụ thuộc ngôi sao, tỷ giá) nằm ở `RISK_LAYER`, xử lý ở lớp Rủi ro theo khẩu vị nhà đầu tư.
 - **Thêm hoặc bớt giải đấu**: sửa `LEAGUES`.
 - **Thêm chỉ số**: tính chỉ số trong `model/features.py`, rồi khai báo trong `PILLARS`.
 

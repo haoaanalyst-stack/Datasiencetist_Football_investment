@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from config import EUROPEAN_CUPS, FIRST_SEASON, LEAGUES, PILLARS, RAW, SCORE_SEASON
-from features import _cutoff, build_panel, future_value_growth
+from features import _cutoff, build_panel_full, future_value_growth
 
 ket_qua = []
 
@@ -93,12 +93,13 @@ def kiem_gia_tri_doi_hinh(sv):
     doi_clb = (v.groupby("player_id").current_club_id.nunique() > 1).mean()
     bao("4. Định giá cầu thủ gán đúng CLB tại thời điểm đó", "ĐẠT",
         f"current_club_id thay đổi theo thời gian ({doi_clb:.0%} cầu thủ có >1 CLB trong lịch sử định giá), "
-        "tức là CLB lúc định giá, không phải CLB hiện tại. Chỉ lấy định giá trong 12 tháng trước ngày chốt.")
+        "tức là CLB lúc định giá, không phải CLB hiện tại. Chỉ lấy định giá trong 12 tháng trước ngày chốt; "
+        "cầu thủ chuyển đi sau lần định giá cuối (trước ngày chốt) được tính cho CLB mới.")
 
 
 if __name__ == "__main__":
     print("KIỂM TRA RÒ RỈ THỜI GIAN\n" + "=" * 60)
-    panel, sv = build_panel()
+    panel, sv = build_panel_full()
     print()
     kiem_tran_dau()
     kiem_chuyen_nhuong()

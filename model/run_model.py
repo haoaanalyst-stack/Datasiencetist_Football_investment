@@ -10,9 +10,9 @@ import pandas as pd
 
 from config import (BACKTEST_HORIZON, FIRST_SEASON, LOOKBACK, OUTPUTS, PILLARS,
                     PROCESSED, SCORE_SEASON, WEIGHTS)
-from features import build_panel, future_value_growth
+from features import build_panel_full, future_value_growth
 from finance import build_finance
-from scoring import backtest, learn_weights, score, weighted_total
+from scoring import backtest, data_weights, score, walk_forward_fips, weighted_total
 from tier2 import PILLARS_T2, add_finance_features, forbes_growth, score_tier2
 
 TIERS = [(300e6, "A. Lớn (>300 tr€)"), (100e6, "B. Trung (100-300 tr€)"),
@@ -33,22 +33,20 @@ def save(df, path):
 
 def main():
     print("1) Dựng bảng CLB x mùa")
-    panel, sv = build_panel()
+    panel, sv = build_panel_full()
     panel["future_growth"] = future_value_growth(panel, sv, BACKTEST_HORIZON)
     save(panel, PROCESSED / "club_season_panel.csv")
 
     print("\n2) Kiểm chứng ngược (backtest)")
-    scored = score(panel, WEIGHTS)
+    scored = score(panel, WEIGHTS).rename(columns={"FIPS": "FIPS_bang_nhau"})
+    # FIPS chính = trọng số HỌC TỪ DỮ LIỆU, không nhìn trước (mùa t chỉ học từ mùa <= t - kỳ hạn)
+    scored["FIPS"] = walk_forward_fips(scored, "future_growth", BACKTEST_HORIZON, FIRST_SEASON + LOOKBACK - 1)
     bt_seasons = list(range(FIRST_SEASON + LOOKBACK - 1, SCORE_SEASON - BACKTEST_HORIZON + 1))
-    cols = ["FIPS"] + list(PILLARS)
+    cols = ["FIPS", "FIPS_bang_nhau"] + list(PILLARS)
     bt = backtest(scored, "future_growth", bt_seasons, cols)
-
-    # Trọng số học từ nửa đầu, kiểm tra trên nửa sau (để không "tự chấm bài mình")
     split = len(bt_seasons) // 2
     train, test = bt_seasons[:split], bt_seasons[split:]
-    learned = learn_weights(bt, train)
-    scored["FIPS_hoc"] = weighted_total(scored, learned)
-    bt = pd.concat([bt, backtest(scored, "future_growth", bt_seasons, ["FIPS_hoc"])])
+    learned = data_weights(scored, "future_growth", range(bt_seasons[0], SCORE_SEASON - BACKTEST_HORIZON + 1))
     save(bt, OUTPUTS / "backtest_theo_mua.csv")
 
     summary = (bt.assign(giai_doan=np.where(bt.season.isin(train), "huan_luyen", "kiem_tra"))
@@ -62,12 +60,12 @@ def main():
     stay = set(zip(panel.club_id, panel.season - BACKTEST_HORIZON))
     scored["future_growth_tru_xuong_hang"] = scored.future_growth.where(
         [k in stay for k in zip(scored.club_id, scored.season)])
-    bt_stay = backtest(scored, "future_growth_tru_xuong_hang", test, cols + ["FIPS_hoc"])
+    bt_stay = backtest(scored, "future_growth_tru_xuong_hang", test, cols)
     stay_sum = bt_stay.groupby("diem")[["spearman", "tang_TB_top20_pct", "tang_TB_bot20_pct",
                                         "ty_le_top20_hon_trung_vi"]].mean().round(2).reset_index()
     save(stay_sum, OUTPUTS / "backtest_chi_clb_tru_hang.csv")
-    print(f"\n  Mùa huấn luyện trọng số: {train[0]}-{train[-1]}, mùa kiểm tra: {test[0]}-{test[-1]}")
-    print("  Trọng số học được:", {k: round(v, 2) for k, v in learned.items()})
+    print(f"\n  Giai đoạn đầu: {train[0]}-{train[-1]}, giai đoạn sau: {test[0]}-{test[-1]} (trọng số học walk-forward)")
+    print("  Trọng số học từ dữ liệu (dùng cho mùa hiện tại):", {k: round(v, 2) for k, v in learned.items()})
     print(summary[summary.giai_doan == "kiem_tra"].drop(columns="giai_doan").to_string(index=False))
     print("\n  Chỉ CLB trụ hạng (mùa kiểm tra):")
     print(stay_sum.to_string(index=False))
@@ -80,8 +78,8 @@ def main():
     now["hang_FIPS"] = range(1, len(now) + 1)
     now["hang_trong_phan_khuc"] = now.groupby("phan_khuc_gia").FIPS.rank(ascending=False).astype(int)
     keep = (["hang_FIPS", "club_name", "league_name", "phan_khuc_gia", "hang_trong_phan_khuc",
-             "gia_tri_doi_hinh_tr_eur", "FIPS", "FIPS_hoc"] + list(PILLARS)
-            + ["rank", "ppg", "euro_games_3y", "avg_age", "avg_attendance", "stadium_fill",
+             "gia_tri_doi_hinh_tr_eur", "FIPS", "FIPS_bang_nhau"] + list(PILLARS)
+            + ["rank", "ppg", "elo", "euro_games_3y", "avg_age", "avg_attendance", "stadium_fill",
                "star_dependence", "manager_changes_3y"])
     rank_tbl = now[keep].round(1)
     rank_tbl[["ppg", "stadium_fill", "star_dependence"]] = now[["ppg", "stadium_fill", "star_dependence"]].round(2)
