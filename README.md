@@ -2,7 +2,7 @@
 
 **Câu hỏi:** Nếu muốn mua cổ phần một CLB bóng đá, nên chọn CLB nào?
 
-**Cách trả lời:** chấm điểm mỗi CLB từ 0 đến 100 (điểm **FIPS**) dựa trên 7 trụ cột, rồi
+**Cách trả lời:** chấm điểm mỗi CLB từ 0 đến 100 (điểm **FIPS**) dựa trên 6 trụ cột, rồi
 **kiểm chứng ngược** trên dữ liệu 10 mùa giải trong quá khứ để xem điểm cao có thật sự đi
 kèm với việc CLB tăng giá trị hay không.
 
@@ -28,9 +28,9 @@ Kết quả in ra gồm 4 phần:
 Bảng đủ 204 CLB được lưu ở `outputs/goi_y_dau_tu_<số năm>_nam.csv`.
 
 **Cách hoạt động:** với mỗi kỳ hạn, mô hình **tự học** từ dữ liệu 2013–2025 xem trụ cột nào quan
-trọng (hồi quy phân vị trên điểm 7 trụ cột). Ví dụ:
-- Kỳ hạn **1 năm**: Thành tích và Hiệu quả điều hành quan trọng nhất.
-- Kỳ hạn **3–5 năm**: Tài sản đội hình và Người hâm mộ quan trọng hơn.
+trọng (hồi quy phân vị trên điểm 6 trụ cột). Ví dụ:
+- Kỳ hạn **1 năm**: Thành tích và Tài sản đội hình quan trọng nhất.
+- Kỳ hạn **3 năm**: Tài sản đội hình và Người hâm mộ quan trọng nhất.
 
 **Vì sao không đưa ra con số % dự báo cho từng CLB?** Khi thử lại trên quá khứ, con số % mà mô hình
 dự báo cho các CLB đứng đầu bị lạc quan quá mức. Ví dụ với 3 năm: dự báo +63%, thực tế khoảng −5%.
@@ -52,11 +52,11 @@ pip install -r requirements.txt
 python model/run_model.py
 ```
 
-Chạy mất khoảng 10 giây và tạo ra các file sau:
+Chạy mất khoảng 15 giây và tạo ra các file sau:
 
 | File | Nội dung |
 |---|---|
-| `outputs/fips_xep_hang_2025.csv` | **Bảng xếp hạng chính**: 204 CLB mùa 2025/26, điểm tổng, điểm 7 trụ cột, phân khúc giá |
+| `outputs/fips_xep_hang_2025.csv` | **Bảng xếp hạng chính**: 204 CLB mùa 2025/26, điểm tổng, điểm 6 trụ cột, phân khúc giá |
 | `outputs/backtest_tom_tat.csv` | Kết quả kiểm chứng ngược, tóm tắt |
 | `outputs/backtest_theo_mua.csv` | Kết quả kiểm chứng ngược chi tiết từng mùa |
 | `outputs/backtest_chi_clb_tru_hang.csv` | Kiểm chứng ngược khi bỏ các CLB đã xuống hạng |
@@ -82,19 +82,25 @@ File CSV mở trực tiếp bằng Excel, tiếng Việt hiển thị đúng.
 
 | Trụ cột | Câu hỏi | Chỉ số dùng (↑ càng cao càng tốt, ↓ càng thấp càng tốt) |
 |---|---|---|
-| **P1. Thành tích** | Đội có mạnh và đang lên không? | Điểm/trận ↑, xu hướng điểm/trận so với 3 mùa trước ↑, vị trí trên bảng xếp hạng ↑, số trận cúp châu Âu 3 mùa ↑ |
-| **P2. Tài sản đội hình** | Cầu thủ có phải tài sản đang tăng giá không? | Giá trị đội hình ↑, tăng trưởng giá trị 2 mùa ↑, % giá trị ở cầu thủ ≤ 23 tuổi ↑, tuổi trung bình ↓ |
+| **P1. Thành tích** | Đội có mạnh và đang lên không? | **Hệ số Elo** ↑, thay đổi Elo 1 năm ↑, vị trí trên bảng xếp hạng ↑, số trận cúp châu Âu 3 mùa ↑, xu hướng điểm/trận ↑ |
+| **P2. Tài sản đội hình** | Cầu thủ có phải tài sản đang tăng giá không? | Giá trị đội hình ↑, tăng trưởng giá trị 2 mùa ↑, % giá trị và % số phút của cầu thủ ≤ 23 tuổi ↑, tuổi trung bình ↓ |
 | **P3. Sức mạnh giải đấu** | Giải có đảm bảo thu nhập không? | Giá trị đội hình trung bình của giải ↑ (đại diện cho tiền bản quyền), số mùa nằm nhóm 3 đội cuối hoặc ở giải dưới ↓ |
 | **P4. Người hâm mộ** | Fan có đông và đang tăng không? | Khán giả trung bình sân nhà ↑, % lấp đầy sân ↑, tăng trưởng khán giả ↑ |
-| **P5. Tài chính** *(ước tính)* | CLB có kiếm được tiền từ cầu thủ không? | (Tiền bán − tiền mua cầu thủ) 3 mùa / giá trị đội hình ↑, tiền bán cầu thủ / giá trị đội hình ↑ |
-| **P6. Hiệu quả điều hành** | Ban lãnh đạo có làm tốt không? | Số lần thay HLV 3 mùa ↓, **thành tích vượt mức "đáng lẽ"** so với giá trị đội hình ↑ |
-| **P7. An toàn (rủi ro)** | Có phụ thuộc vài ngôi sao không? | % giá trị nằm ở 3 cầu thủ đắt nhất ↓, độ biến động điểm/trận qua các mùa ↓ |
+| **P5. Tài chính** *(ước tính)* | CLB có kiếm được tiền từ cầu thủ không? | Tiền bán cầu thủ 3 mùa / giá trị đội hình ↑ |
+| **P6. Hiệu quả điều hành** | Ban lãnh đạo có làm tốt không? | Số lần thay HLV 3 mùa ↓, **thành tích vượt mức "đáng lẽ"** so với giá trị đội hình ↑, % số phút của cầu thủ cũ ↑ |
+
+**Chỉ số không cộng vào điểm** mà để dành cho các lớp sau:
+- **Lớp Rủi ro** (`RISK_LAYER`): phụ thuộc ngôi sao, mất giá và biến động tỷ giá.
+- **Lớp Định giá** (`VALUATION_LAYER`): thương hiệu, đo bằng lượt xem Wikipedia tiếng Anh và tiếng Việt. Đã thử
+  đưa vào điểm nhưng không giúp dự báo tốt hơn, vì trùng nhiều với Người hâm mộ và Giải đấu.
+
+Mỗi chỉ số được giữ hay bỏ dựa trên giai đoạn học 2013–2018, xem `outputs/sang_loc_chi_so.csv`.
 
 ### Bước 3. Đổi chỉ số thành điểm 0–100
 - Mỗi chỉ số được xếp hạng phần trăm trong cùng mùa. Ví dụ CLB có khán giả đông hơn 80% số CLB
   còn lại thì được 80 điểm ở chỉ số đó.
 - **Điểm trụ cột** là trung bình các chỉ số của trụ cột đó.
-- **Điểm FIPS** là trung bình có trọng số của 7 trụ cột. Mặc định các trụ cột có trọng số bằng nhau.
+- **Điểm FIPS** là trung bình của 6 trụ cột, trọng số bằng nhau.
 
 ### Bước 4. Phân khúc giá
 Nhà đầu tư thường không mua nổi Real Madrid, nên bảng xếp hạng còn chia CLB theo giá trị
@@ -107,8 +113,8 @@ Mô hình chấm điểm từng mùa từ 2014 đến 2023, **chỉ dùng dữ l
 xem giá trị đội hình của CLB thay đổi thế nào **2 mùa sau**. Nếu điểm cao đi kèm tăng giá trị
 thì mô hình có ích.
 
-Mô hình cũng thử thêm cách đặt **trọng số học từ dữ liệu** (`FIPS_hoc`): học trên các mùa
-2014–2018, rồi kiểm tra trên 2019–2023, là những mùa mô hình chưa thấy khi học.
+Mô hình cũng thử 4 cách đặt trọng số: bằng nhau, Entropy, học từ dữ liệu, theo kỳ hạn (`model/trong_so.py`).
+Mỗi mùa chỉ được học từ những mùa đã biết kết quả lúc đó.
 
 ---
 
@@ -118,29 +124,27 @@ Mô hình cũng thử thêm cách đặt **trọng số học từ dữ liệu**
 
 | | Tương quan thứ hạng (Spearman) | Giá trị sau 2 mùa: nhóm 20% điểm cao | Nhóm 20% điểm thấp |
 |---|---|---|---|
-| **FIPS** (trọng số bằng nhau) | 0,31 | **+1%** | **−47%** |
-| FIPS_hoc (trọng số học) | 0,31 | +4% | −46% |
+| **FIPS** (trọng số bằng nhau) | 0,29 | **+3%** | **−40%** |
+| FIPS_hoc (trọng số học) | 0,29 | +4% | −39% |
 
-Khi **bỏ các CLB đã xuống hạng**, tương quan chỉ còn 0,11. Nhóm điểm cao tăng +7%, nhóm điểm
-thấp giảm −7%.
+Khi **bỏ các CLB đã xuống hạng**, tương quan chỉ còn 0,09. Nhóm điểm cao tăng +4%, nhóm điểm
+thấp giảm −2%.
 
 **Cách đọc:**
-1. **Mô hình giỏi nhất ở việc *loại* CLB tồi.** Nhóm điểm thấp mất gần một nửa giá trị sau
+1. **Mô hình giỏi nhất ở việc *loại* CLB tồi.** Nhóm điểm thấp mất khoảng 40% giá trị sau
    2 mùa, chủ yếu vì xuống hạng. Dùng FIPS làm bộ lọc đầu tiên giúp tránh được những khoản
    đầu tư thua lỗ nặng.
-2. **Trong số CLB trụ hạng, khả năng *chọn ra* CLB tăng giá mạnh còn yếu.** Khoản chênh lệch
-   khoảng 14 điểm phần trăm là có thật nhưng nhỏ. Các trụ cột Hiệu quả điều hành, Người hâm mộ
-   và Tài chính dự báo tốt nhất ở nhóm này.
-3. **Trọng số học từ dữ liệu không tốt hơn trọng số bằng nhau**, nên mô hình giữ trọng số bằng
-   nhau vì đơn giản và dễ giải thích hơn.
-4. **Trụ cột An toàn (P7) có tương quan âm với tăng giá trị.** CLB an toàn thường tăng giá
-   chậm hơn, đúng với quy luật "rủi ro thấp thì lợi nhuận thấp". Nhà đầu tư thận trọng có thể
-   tăng trọng số P7, nhà đầu tư mạo hiểm có thể giảm.
+2. **Trong số CLB trụ hạng, khả năng *chọn ra* CLB tăng giá mạnh còn rất yếu.** Khoản chênh lệch
+   chỉ khoảng 6 điểm phần trăm.
+3. **Trọng số học từ dữ liệu không tốt hơn trọng số bằng nhau**, và cho ra cùng 10 CLB trong top 10,
+   nên mô hình dùng trọng số bằng nhau vì đơn giản và dễ giải thích hơn.
+4. **Bộ chỉ số mới không dự báo tốt hơn bộ ban đầu** ở giai đoạn kiểm tra (cùng khoảng 0,29), dù tốt hơn ở
+   giai đoạn học (0,52 so với 0,50). Xem `outputs/so_sanh_ban_diem.csv`.
 
 ### Top CLB mùa 2025/26
-Xem đầy đủ ở `outputs/fips_xep_hang_2025.csv`. Đứng đầu là **Benfica, Stuttgart, Lyon, Lille,
-Sporting CP, Dortmund, Frankfurt**. Đây đều là những CLB thành tích tốt, có đá cúp châu Âu và
-bán cầu thủ có lãi.
+Xem đầy đủ ở `outputs/fips_xep_hang_2025.csv`. Đứng đầu là **Stuttgart, RB Leipzig, Frankfurt, Dortmund,
+Club Brugge, Lens, Brighton, Bournemouth, Porto, Bayern**. Khi đổi trọng số ngẫu nhiên ±20%, trung bình
+9,2/10 CLB vẫn ở lại top 10; Porto và Bayern nằm gần ranh giới (`outputs/do_nhay_top10.csv`).
 
 ---
 
@@ -148,7 +152,7 @@ bán cầu thủ có lãi.
 
 **Tầng 1** chấm cả 204 CLB và dùng để **sàng lọc**, loại các CLB tồi.
 **Tầng 2** chỉ chấm khoảng 30 CLB có doanh thu được Deloitte công bố, và dùng để **chọn trong
-nhóm lớn**. Tầng 2 có 9 trụ cột: 7 trụ cột của Tầng 1, cộng thêm 2 trụ cột mới:
+nhóm lớn**. Tầng 2 có 8 trụ cột: 6 trụ cột của Tầng 1, cộng thêm 2 trụ cột mới (tên P8, P9):
 
 | Trụ cột mới | Chỉ số | Nguồn |
 |---|---|---|
@@ -167,22 +171,21 @@ bỏ qua vì là CLB ngoài 12 giải (MLS, Brazil, Zenit).
 
 | Điểm | Tương quan với tăng giá trị đội hình | Tương quan với tăng **giá trị Forbes** |
 |---|---|---|
-| Tầng 1 (xếp hạng lại trong nhóm) | 0,08 | 0,14 |
-| **Tầng 2** | 0,08 | **0,16** (p ≈ 0,06) |
-| Riêng P9 Định giá | −0,01 | 0,12 |
+| Tầng 1 (xếp hạng lại trong nhóm) | 0,16 | 0,23 |
+| **Tầng 2** | 0,12 | 0,23 |
+| Riêng P9 Định giá | −0,04 | 0,14 |
 
 **Cách đọc, nói thẳng:**
-- **Tầng 2 chưa giúp dự báo tốt hơn rõ rệt.** Mức cải thiện với giá trị Forbes (0,14 lên 0,16) là
-  nhỏ. Kiểm định hoán vị cho p ≈ 0,06, tức **chưa đạt mức ý nghĩa thống kê 5%**. Mẫu quá nhỏ:
-  khoảng 14 CLB mỗi mùa có cả 2 năm số liệu Forbes, 8 mùa.
+- **Tầng 2 không giúp dự báo tốt hơn Tầng 1**: ngang nhau với giá trị Forbes (0,23), kém hơn một chút với giá
+  trị đội hình. Mẫu lại nhỏ: khoảng 14 CLB mỗi mùa có cả 2 năm số liệu Forbes, 8 mùa.
 - **Giá trị chính của Tầng 2 là cho biết *giá mua*.** Ví dụ mùa 2025/26, Stuttgart và Aston
   Villa có giá trị CLB chỉ khoảng 3 lần doanh thu, trong khi Manchester United là 8,3 lần và Real
   Madrid là 7,5 lần.
 - Muốn Tầng 2 mạnh hơn cần thêm dữ liệu lương, lợi nhuận, nợ (xem [KIEM_TRA_DU_LIEU.md](KIEM_TRA_DU_LIEU.md)).
 
 ### Top Tầng 2 mùa 2025/26
-Xem đủ ở `outputs/fips_tang2_xep_hang_2025.csv`. Đứng đầu là **Stuttgart, Arsenal, Benfica,
-Dortmund, Bayern, Aston Villa, Inter**. Cột `hang_T1_tren_204` cho biết thứ hạng của CLB đó trong
+Xem đủ ở `outputs/fips_tang2_xep_hang_2025.csv`. Đứng đầu là **Stuttgart, Aston Villa, Dortmund,
+Bayern, Brighton, Arsenal, Inter**. Cột `hang_T1_tren_204` cho biết thứ hạng của CLB đó trong
 Tầng 1.
 
 ---
@@ -192,10 +195,10 @@ Tầng 1.
 | Khía cạnh | Mức độ có trong mô hình | Ghi chú |
 |---|---|---|
 | Tài chính CLB | 🟡 **Ước tính** (P5) | Mới dùng dòng tiền chuyển nhượng. Còn thiếu doanh thu, lương/doanh thu, lợi nhuận, nợ, EV/Doanh thu |
-| Thành tích và đội hình | 🟢 Đủ (P1, P2, P7) | Thời hạn hợp đồng chưa dùng vì dữ liệu chỉ có ảnh chụp hiện tại |
+| Thành tích và đội hình | 🟢 Đủ (P1, P2) | Thời hạn hợp đồng chưa dùng vì dữ liệu chỉ có ảnh chụp hiện tại |
 | Giải đấu | 🟢 Đủ (P3) | Chưa có số liệu chia tiền bản quyền thật của từng giải |
-| Người hâm mộ | 🟡 Một phần (P4) | Có khán giả đến sân. Thiếu mạng xã hội, lượt xem, độ tuổi và quốc gia của fan |
-| Thương hiệu và hình ảnh | 🔴 Chưa có | Cần dữ liệu nhà tài trợ, Brand Finance, sentiment báo chí |
+| Người hâm mộ | 🟡 Một phần (P4) | Có khán giả đến sân. Thiếu mạng xã hội, độ tuổi và quốc gia của fan |
+| Thương hiệu và hình ảnh | 🟡 Một phần (lớp Định giá) | Có lượt xem Wikipedia. Thiếu nhà tài trợ, Brand Finance, sentiment báo chí |
 | Ban điều hành | 🟡 Ước tính (P6) | Có số lần thay HLV và hiệu quả dùng tiền. Thiếu cơ cấu sở hữu, mức độ minh bạch |
 | Rủi ro và quy định | 🟡 Một phần (P3, lớp Rủi ro) | Có rủi ro xuống hạng, phụ thuộc ngôi sao, tỷ giá. Thiếu án phạt FFP, luật sở hữu đa CLB |
 | Khả năng thoái vốn | 🔴 Chưa có | Cần danh sách thương vụ mua bán CLB gần đây và mức định giá |
@@ -205,7 +208,7 @@ Tầng 1.
 ## 5. Tuỳ chỉnh
 
 Mọi cài đặt nằm trong `model/config.py`:
-- **Trọng số**: mặc định học từ dữ liệu (`WEIGHT_METHOD`, xem `scoring.data_weights`).
+- **Trọng số**: mặc định bằng nhau. Đổi `WEIGHT_METHOD` thành `hoc_tu_du_lieu` để học từ dữ liệu.
   Các chỉ số rủi ro (phụ thuộc ngôi sao, tỷ giá) nằm ở `RISK_LAYER`, xử lý ở lớp Rủi ro theo khẩu vị nhà đầu tư.
 - **Thêm hoặc bớt giải đấu**: sửa `LEAGUES`.
 - **Thêm chỉ số**: tính chỉ số trong `model/features.py`, rồi khai báo trong `PILLARS`.
@@ -220,14 +223,15 @@ Sửa xong thì chạy lại `python model/run_model.py`.
   sân vận động, thương hiệu hay nợ.
 - **CLB xuống hạng bị tụt giá trị "giả" một phần**: Transfermarkt không theo dõi đầy đủ cầu
   thủ ở giải hạng dưới. Vì vậy mới có thêm phần kiểm chứng "bỏ CLB xuống hạng".
-- Sức chứa sân lấy theo số liệu hiện tại, áp cho mọi mùa.
-- Mùa 2020/21 không có khán giả vì COVID nên được bỏ khỏi các chỉ số người hâm mộ.
+- % lấp đầy sân = khán giả trung bình / trận đông nhất mùa, vì không có sức chứa sân theo từng mùa.
+- Mùa 2020/21 (không khán giả) và 2021/22 (mỗi nước hạn chế một mức) được bỏ khỏi các chỉ số người hâm mộ.
+- Lượt xem Wikipedia tiếng Việt: nhiều trang được tạo muộn, nên số 0 chưa chắc là không ai quan tâm.
 
 ## Dữ liệu bổ sung đã tải
 Báo cáo Deloitte, UEFA, Brand Finance, Premier League, tỷ giá ECB và các bảng Wikipedia đã
 được tải về `data/raw/nguon_goc/` (file gốc) và trích ra `data/raw/trich_xuat/` (CSV). Tầng 2 đã
 dùng doanh thu Deloitte, định giá Forbes và tỷ giá. Các dữ liệu còn lại (chủ sở hữu, hệ số UEFA,
-tiền bản quyền PL, appearances) **chưa dùng**. Xem [data/raw/nguon_goc/README.md](data/raw/nguon_goc/README.md).
+tiền bản quyền PL) **chưa dùng**. Xem [data/raw/nguon_goc/README.md](data/raw/nguon_goc/README.md).
 
 ## 7. Bước tiếp theo
 1. Nhập tay dữ liệu tài chính thật cho khoảng 30 CLB lớn vào `data/raw/manual/finance_manual.csv`
@@ -235,7 +239,7 @@ tiền bản quyền PL, appearances) **chưa dùng**. Xem [data/raw/nguon_goc/R
 2. Bổ sung dữ liệu thương hiệu, mạng xã hội, sở hữu và thương vụ mua bán CLB (xem
    `MISSING_ASPECTS` trong `config.py`).
 3. Dùng Machine Learning (Random Forest, XGBoost) dự báo tăng giá trị, so sánh với FIPS.
-4. Làm dashboard để chọn CLB và xem biểu đồ radar 7 trụ cột.
+4. Làm dashboard để chọn CLB và xem biểu đồ radar 6 trụ cột.
 
 ## Cấu trúc thư mục
 ```

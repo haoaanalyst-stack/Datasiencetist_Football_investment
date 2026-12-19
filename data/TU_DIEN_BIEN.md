@@ -4,8 +4,9 @@
 **Cách đọc:**
 - **Hướng:** ↑ = càng cao càng tốt cho nhà đầu tư, ↓ = càng thấp càng tốt. Chỉ có ở cột được dùng để chấm điểm.
 - **Trống:** tỷ lệ ô không có dữ liệu, trên mọi mùa và riêng mùa đang chấm (2025/26).
-- **Chấm điểm:** mỗi chỉ số được đổi sang thang 0–100 theo thứ hạng phần trăm trong cùng mùa (ô trống = 50 điểm).
-  Điểm trụ cột = trung bình các chỉ số. Điểm FIPS = trung bình có trọng số các trụ cột.
+- **Chấm điểm:** mỗi chỉ số được đổi sang thang 0–100 theo thứ hạng phần trăm trong cùng mùa (chỉ số bị trống thì bỏ qua, trụ cột lấy trung bình các chỉ số còn lại).
+  Điểm trụ cột = trung bình các chỉ số. Điểm FIPS = trung bình các trụ cột (trọng số bằng nhau).
+- **Rủi ro / Định giá** ở cột Trụ cột: chỉ số dùng ở lớp Rủi ro hoặc lớp Định giá, không cộng vào điểm FIPS.
 
 ## 1. Tóm tắt: trụ cột → chỉ số
 
@@ -45,7 +46,7 @@ Mỗi dòng = 1 CLB trong 1 mùa ở 1 trong 12 giải VĐQG. Tổng 19 chỉ s�
 | `n_valued_players` | Đội hình | Số cầu thủ có định giá | Tối đa 25 (danh sách đăng ký UEFA) | Transfermarkt |  |  | 0% / 0% | 4.00 / 25.00 / 25.00 |
 | `avg_age` | Đội hình | Tuổi trung bình 25 cầu thủ giá trị nhất | Tính tại ngày chốt | Transfermarkt | P2 | ↓ thấp tốt | 0% / 0% | 22.33 / 26.68 / 31.07 |
 | `u23_value_share` | Đội hình | % giá trị đội hình nằm ở cầu thủ ≤ 23 tuổi | Giá trị cầu thủ ≤ 23 / squad_value | Transfermarkt | P2 | ↑ cao tốt | 0% / 0% | 0.00 / 0.16 / 0.88 |
-| `star_dependence` | Rủi ro | Phụ thuộc ngôi sao | Giá trị 3 cầu thủ đắt nhất / squad_value | Transfermarkt |  |  | 0% / 0% | 0.16 / 0.35 / 0.93 |
+| `star_dependence` | Rủi ro | Phụ thuộc ngôi sao | Giá trị 3 cầu thủ đắt nhất / squad_value | Transfermarkt | Rủi ro |  | 0% / 0% | 0.16 / 0.35 / 0.93 |
 | `euro_games` | Thành tích | Số trận cúp châu Âu trong mùa | Champions League, Europa League, Conference League | Transfermarkt |  |  | 0% / 0% | 0.00 / 0.00 / 17.00 |
 | `sales` | Tài chính | Tiền bán cầu thủ trong mùa (€) | Tổng phí chuyển nhượng đi (phí không công bố = 0; bỏ giao dịch sau ngày chốt) | Transfermarkt |  |  | 0% / 0% | 0 / 3,000,000 / 330,350,000 |
 | `buys` | Tài chính | Tiền mua cầu thủ trong mùa (€) | Tổng phí chuyển nhượng đến | Transfermarkt |  |  | 0% / 0% | 0 / 2,900,000 / 616,250,000 |
@@ -69,6 +70,21 @@ Mỗi dòng = 1 CLB trong 1 mùa ở 1 trong 12 giải VĐQG. Tổng 19 chỉ s�
 | `sales_3y_ratio` | Tài chính | Khả năng 'bán cầu thủ ra tiền' | sales_3y / squad_value | Transfermarkt | P5 | ↑ cao tốt | 0% / 0% | 0.00 / 0.19 / 4.21 |
 | `league_log_avg_value` | Giải đấu | Độ giàu của giải | Trung bình log_squad_value của các đội cùng giải, cùng mùa | Transfermarkt | P3 | ↑ cao tốt | 0% / 0% | 16.46 / 17.65 / 20.15 |
 | `efficiency` | Điều hành | Thành tích vượt mức 'đáng lẽ' theo tiền | Phần dư hồi quy ppg ~ log_squad_value trong từng giải-mùa (dương = làm tốt hơn số tiền bỏ ra) | Transfermarkt | P6 | ↑ cao tốt | 0% / 0% | -1.05 / -0.00 / 0.89 |
+| `elo` | Thành tích | Hệ số Elo tại ngày chốt (sức mạnh có tính đối thủ) | Cập nhật sau từng trận giải VĐQG và cúp châu Âu (K = 20, sân nhà +65), xem model/elo.py | Transfermarkt | P1 | ↑ cao tốt | 0% / 0% | 1,440 / 1,915 / 2,412 |
+| `elo_change_1y` | Thành tích | Elo thay đổi so với 1 năm trước | elo mùa s − elo mùa s−1 | Transfermarkt | P1 | ↑ cao tốt | 13% / 4% | -219.20 / -6.06 / 281.05 |
+| `do_phu` | Đội hình | Độ phủ dữ liệu ra sân | Số phút ghi nhận / (số trận × 90 × 11). Dưới 0,8 thì 3 chỉ số ra sân để trống | Transfermarkt |  |  | 0% / 0% | 0.03 / 1.00 / 1.01 |
+| `top_scorer_goal_share` | Rủi ro | % bàn thắng do 1 cầu thủ ghi | Bàn của người ghi nhiều nhất / tổng bàn (đã loại khi sàng lọc) | Transfermarkt |  |  | 1% / 0% | 0.11 / 0.24 / 0.62 |
+| `u23_minutes_share` | Đội hình | % số phút do cầu thủ ≤ 23 tuổi đá | Giải VĐQG, tuổi tại ngày thi đấu | Transfermarkt | P2 | ↑ cao tốt | 1% / 0% | 0.00 / 0.18 / 0.90 |
+| `minutes_continuity` | Điều hành | % số phút do cầu thủ đã đá cho CLB mùa trước | Độ ổn định đội hình. CLB vừa lên hạng để trống | Transfermarkt | P6 | ↑ cao tốt | 21% / 15% | 0.08 / 0.66 / 1.00 |
+| `league_balance` | Giải đấu | Độ chênh lệch trong giải (thấp = cân bằng) | Độ lệch chuẩn ppg các đội cùng giải-mùa (đã loại khi sàng lọc) | Transfermarkt |  |  | 0% / 0% | 0.31 / 0.48 / 0.63 |
+| `league_champions_5y` | Giải đấu | Số nhà vô địch khác nhau trong 5 mùa | Mùa s−4 … s (đã loại khi sàng lọc) | Transfermarkt |  |  | 29% / 0% | 1.00 / 3.00 / 4.00 |
+| `fx_volatility_3y` | Rủi ro | Độ biến động tỷ giá 3 năm | Độ lệch chuẩn thay đổi hằng ngày × √252; giải dùng € = 0 | ECB | Rủi ro |  | 2% / 0% | 0.00 / 0.00 / 0.27 |
+| `fx_change_3y` | Rủi ro | Đồng tiền của giải tăng/mất giá so với € trong 3 năm | Thang log, âm = mất giá; giải dùng € = 0 | ECB | Rủi ro |  | 2% / 0% | -1.31 / 0.00 / 0.12 |
+| `views_en` | Thương hiệu | Lượt xem Wikipedia tiếng Anh cả mùa | Tháng 7 năm s … tháng 6 năm s+1, cộng cả tên cũ của trang. Có từ mùa 2015/16 | Wikimedia |  |  | 22% / 0% | 5,205 / 276,643 / 9,413,113 |
+| `views_vi` | Thương hiệu | Lượt xem Wikipedia tiếng Việt cả mùa | Như trên; chưa có trang tiếng Việt = 0 | Wikimedia |  |  | 21% / 0% | 0 / 1,078 / 449,926 |
+| `wiki_log_views_en` | Thương hiệu | Độ nổi tiếng toàn cầu (thang log) | log(1 + views_en) | Wikimedia | Định giá |  | 22% / 0% | 8.56 / 12.53 / 16.06 |
+| `wiki_views_growth` | Thương hiệu | Đà tăng lượt xem tiếng Anh sau 2 mùa | log(views_en mùa s / mùa s−2) (chưa đủ mùa để kết luận, không dùng) | Wikimedia |  |  | 48% / 18% | -1.62 / 0.02 / 1.59 |
+| `wiki_log_views_vi` | Thương hiệu | Sức hút ở Việt Nam (thang log) | log(1 + views_vi) | Wikimedia | Định giá |  | 21% / 0% | 0.00 / 6.98 / 13.02 |
 | `future_growth` | KẾT QUẢ (không dùng để chấm) | Giá trị đội hình thay đổi sau 2 mùa | log(squad_value mùa s+2 / squad_value mùa s). Chỉ dùng để kiểm chứng, KHÔNG đưa vào điểm | Transfermarkt |  |  | 14% / 100% | -6.57 / -0.05 / 1.62 |
 
 ## 3. Cột tài chính Tầng 2 (chỉ CLB có trong Deloitte Money League)

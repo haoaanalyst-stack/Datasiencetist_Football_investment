@@ -104,7 +104,9 @@ def main():
               f"{pct(r.tot_90pct):>10s}{r.ty_le_tang_gia:>11.0f}%{r.ty_le_mat_nua_gia_tri:>11.0f}%")
     sc = safe_check(oos)
     print(f"   Danh sách AN TOÀN trong nhóm A: kịch bản xấu {pct(sc['an_toan_xau'])} (phần còn lại "
-          f"{pct(sc['con_lai_xau'])}), đổi lại trung vị {pct(sc['an_toan_tv'])} (phần còn lại {pct(sc['con_lai_tv'])}).")
+          f"{pct(sc['con_lai_xau'])}); trung vị {pct(sc['an_toan_tv'])} (phần còn lại {pct(sc['con_lai_tv'])}).")
+    if sc["an_toan_xau"] <= sc["con_lai_xau"]:
+        print(f"   ! Với kỳ hạn {h} năm, danh sách AN TOÀN trong quá khứ KHÔNG an toàn hơn: chỉ nên tham khảo.")
 
     print("\nĐỘ TIN CẬY VÀ LƯU Ý:")
     print(f"  - Đã thử lại trên {len(ev)} mùa ({ev.mua_kiem_tra.min()}-{ev.mua_kiem_tra.max()}). "

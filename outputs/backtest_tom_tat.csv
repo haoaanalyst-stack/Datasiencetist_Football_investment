@@ -1,8 +1,8 @@
 ﻿diem,giai_doan,spearman,tang_TB_top20_pct,tang_TB_bot20_pct,ty_le_top20_hon_trung_vi
-FIPS,huan_luyen,0.52,37.3,-27.27,84.29
-FIPS,kiem_tra,0.29,4.09,-38.98,67.15
-FIPS_bang_nhau,huan_luyen,0.52,38.31,-27.57,84.29
-FIPS_bang_nhau,kiem_tra,0.29,3.38,-39.78,66.19
+FIPS,huan_luyen,0.52,38.31,-27.57,84.29
+FIPS,kiem_tra,0.29,3.38,-39.78,66.19
+FIPS_hoc,huan_luyen,0.52,37.3,-27.27,84.29
+FIPS_hoc,kiem_tra,0.29,4.09,-38.98,67.15
 P1_thanh_tich,huan_luyen,0.38,22.67,-24.89,73.33
 P1_thanh_tich,kiem_tra,0.3,6.03,-42.89,66.66
 P2_doi_hinh,huan_luyen,0.41,24.9,-27.07,72.86

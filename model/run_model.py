@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from config import (BACKTEST_HORIZON, FIRST_SEASON, LOOKBACK, OUTPUTS, PILLARS,
-                    PROCESSED, SCORE_SEASON, WEIGHTS)
+                    PROCESSED, SCORE_SEASON, WEIGHT_METHOD, WEIGHTS)
 from features import build_panel_full, future_value_growth
 from finance import build_finance
 from scoring import backtest, data_weights, score, walk_forward_fips, weighted_total
@@ -39,10 +39,13 @@ def main():
 
     print("\n2) Kiểm chứng ngược (backtest)")
     scored = score(panel, WEIGHTS).rename(columns={"FIPS": "FIPS_bang_nhau"})
-    # FIPS chính = trọng số HỌC TỪ DỮ LIỆU, không nhìn trước (mùa t chỉ học từ mùa <= t - kỳ hạn)
-    scored["FIPS"] = walk_forward_fips(scored, "future_growth", BACKTEST_HORIZON, FIRST_SEASON + LOOKBACK - 1)
+    # Trọng số học từ dữ liệu, không nhìn trước (mùa t chỉ học từ mùa <= t - kỳ hạn): để so sánh
+    scored["FIPS_hoc"] = walk_forward_fips(scored, "future_growth", BACKTEST_HORIZON, FIRST_SEASON + LOOKBACK - 1)
+    # FIPS chính theo cách đã chốt trong config
+    so_sanh = "FIPS_bang_nhau" if WEIGHT_METHOD == "hoc_tu_du_lieu" else "FIPS_hoc"
+    scored["FIPS"] = scored["FIPS_hoc" if WEIGHT_METHOD == "hoc_tu_du_lieu" else "FIPS_bang_nhau"]
     bt_seasons = list(range(FIRST_SEASON + LOOKBACK - 1, SCORE_SEASON - BACKTEST_HORIZON + 1))
-    cols = ["FIPS", "FIPS_bang_nhau"] + list(PILLARS)
+    cols = ["FIPS", so_sanh] + list(PILLARS)
     bt = backtest(scored, "future_growth", bt_seasons, cols)
     split = len(bt_seasons) // 2
     train, test = bt_seasons[:split], bt_seasons[split:]
@@ -64,8 +67,8 @@ def main():
     stay_sum = bt_stay.groupby("diem")[["spearman", "tang_TB_top20_pct", "tang_TB_bot20_pct",
                                         "ty_le_top20_hon_trung_vi"]].mean().round(2).reset_index()
     save(stay_sum, OUTPUTS / "backtest_chi_clb_tru_hang.csv")
-    print(f"\n  Giai đoạn đầu: {train[0]}-{train[-1]}, giai đoạn sau: {test[0]}-{test[-1]} (trọng số học walk-forward)")
-    print("  Trọng số học từ dữ liệu (dùng cho mùa hiện tại):", {k: round(v, 2) for k, v in learned.items()})
+    print(f"\n  Giai đoạn đầu: {train[0]}-{train[-1]}, giai đoạn sau: {test[0]}-{test[-1]}; FIPS dùng trọng số: {WEIGHT_METHOD}")
+    print("  Tham khảo, trọng số nếu học từ dữ liệu:", {k: round(v, 2) for k, v in learned.items()})
     print(summary[summary.giai_doan == "kiem_tra"].drop(columns="giai_doan").to_string(index=False))
     print("\n  Chỉ CLB trụ hạng (mùa kiểm tra):")
     print(stay_sum.to_string(index=False))
@@ -78,7 +81,7 @@ def main():
     now["hang_FIPS"] = range(1, len(now) + 1)
     now["hang_trong_phan_khuc"] = now.groupby("phan_khuc_gia").FIPS.rank(ascending=False).astype(int)
     keep = (["hang_FIPS", "club_name", "league_name", "phan_khuc_gia", "hang_trong_phan_khuc",
-             "gia_tri_doi_hinh_tr_eur", "FIPS", "FIPS_bang_nhau"] + list(PILLARS)
+             "gia_tri_doi_hinh_tr_eur", "FIPS", so_sanh] + list(PILLARS)
             + ["rank", "ppg", "elo", "euro_games_3y", "avg_age", "avg_attendance", "stadium_fill",
                "star_dependence", "manager_changes_3y"])
     rank_tbl = now[keep].round(1)

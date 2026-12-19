@@ -1,13 +1,13 @@
 ﻿kich_ban,giu_trong_top10,spearman_xep_hang
-P1_thanh_tich x0.8,10,0.999
+P1_thanh_tich x0.8,9,0.999
 P1_thanh_tich x1.2,10,0.999
 P2_doi_hinh x0.8,9,0.999
-P2_doi_hinh x1.2,10,0.999
-P3_giai_dau x0.8,10,0.999
+P2_doi_hinh x1.2,9,0.999
+P3_giai_dau x0.8,9,0.999
 P3_giai_dau x1.2,9,0.999
-P4_nguoi_ham_mo x0.8,10,0.999
+P4_nguoi_ham_mo x0.8,9,0.999
 P4_nguoi_ham_mo x1.2,10,0.999
-P5_tai_chinh x0.8,9,0.997
-P5_tai_chinh x1.2,9,0.998
-P6_dieu_hanh x0.8,10,0.999
+P5_tai_chinh x0.8,10,0.997
+P5_tai_chinh x1.2,9,0.997
+P6_dieu_hanh x0.8,9,0.998
 P6_dieu_hanh x1.2,9,0.999

@@ -1,6 +1,6 @@
 ﻿diem,spearman,tang_TB_top20_pct,tang_TB_bot20_pct,ty_le_top20_hon_trung_vi
-FIPS,0.08,5.23,-2.01,50.57
-FIPS_bang_nhau,0.09,4.1,-1.67,50.59
+FIPS,0.09,4.1,-1.67,50.59
+FIPS_hoc,0.08,5.23,-2.01,50.57
 P1_thanh_tich,0.06,7.55,0.09,55.8
 P2_doi_hinh,0.11,9.21,-3.67,52.87
 P3_giai_dau,-0.03,3.98,6.59,49.0

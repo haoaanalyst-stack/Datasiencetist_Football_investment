@@ -13,9 +13,15 @@ Cách làm (chỉ với trang có bước nhảy lượt xem bất thường > 3
 Một lượt xem qua trang chuyển hướng chỉ được đếm cho tên chuyển hướng, không đếm cho trang đích,
 nên cộng (tên hiện tại + tên cũ) không bị đếm trùng.
 
-Chạy: python scripts/tai_wikipedia_ten_cu.py   (chạy lại được, phần đã tải được bỏ qua)
+Rà soát (--ra-soat): với trang VẪN còn bước nhảy > 4 lần sau khi đã cộng tên cũ, đọc lịch sử sửa đổi của trang
+quanh đúng tháng có bước nhảy, tìm dòng "moved page [[A]] to [[B]]". Không có dòng này = lượt xem tăng thật
+(vd. Leverkusen vô địch 2024) hoặc trang mới được tạo -> giữ nguyên. Lưu ở ra_soat_buoc_nhay.csv.
+
+Chạy: python scripts/tai_wikipedia_ten_cu.py               (bước chính, chạy lại được)
+      python scripts/tai_wikipedia_ten_cu.py --ra-soat     (sau bước chính)
 Kết quả: data/raw/nguon_goc/wikipedia_luot_xem/ten_cu_cua_trang.csv, luot_xem_ten_cu.csv
 """
+import re
 import sys
 import time
 from pathlib import Path
@@ -84,6 +90,68 @@ def former_titles(lang: str, titles: list) -> set:
     return found
 
 
+def find_jumps(pv: pd.DataFrame, lang: str, limit: float) -> pd.DataFrame:
+    """Trang (đã cộng tên cũ) còn bước nhảy > limit: club_id, tháng nhảy, số lần."""
+    months = pd.period_range("2015-07", "2026-11", freq="M").strftime("%Y%m")
+    x = (pv[pv.ngon_ngu == lang].pivot_table(index="club_id", columns="thang", values="luot_xem", aggfunc="sum")
+           .reindex(columns=months).fillna(0))
+    rows = []
+    for cid, r in zip(x.index, x.values):
+        j, t = max(((np.median(r[t:t + 6]) + 10) / (np.median(r[t - 6:t]) + 10), t) for t in range(6, len(r) - 6))
+        if j > limit:
+            rows.append((cid, lang, months[t], round(j, 1)))
+    return pd.DataFrame(rows, columns=["club_id", "ngon_ngu", "thang_nhay", "so_lan"])
+
+
+def moves_near(lang: str, title: str, month: str) -> list:
+    """Tên cũ ghi trong lịch sử trang, trong khoảng 4 tháng trước đến 3 tháng sau bước nhảy."""
+    p = pd.Period(month, freq="M")
+    d = get(f"https://{lang}.wikipedia.org/w/api.php",
+            params={"action": "query", "titles": title, "prop": "revisions", "rvprop": "comment|timestamp",
+                    "rvlimit": "max", "rvdir": "newer", "rvstart": f"{p - 4}-01T00:00:00Z",
+                    "rvend": f"{p + 3}-28T00:00:00Z", "format": "json"}).json()
+    names = []
+    for pg in d["query"]["pages"].values():
+        for r in pg.get("revisions", []):
+            names += re.findall(r"(?:moved page|đã đổi|đã di chuyển(?: trang)?) \[\[(.+?)\]\]", r.get("comment", ""))
+            # Trang hiện tại từng là trang chuyển hướng tới tên chỉ khác dấu câu (vd. "Atalanta B.C.") -> cũng là tên cũ
+            names += [n for n in re.findall(r"(?:Đổi hướng đến|Redirected page to) \[\[(.+?)\]\]", r.get("comment", ""))
+                      if re.sub(r"\W", "", n).lower() == re.sub(r"\W", "", title).lower()]
+    return sorted({n.lstrip(":") for n in names} - {title})
+
+
+def ra_soat():
+    doc = lambda f: pd.read_csv(f, dtype={"thang": str})  # noqa: E731
+    cu = doc(PV_FILE)
+    pv = pd.concat([doc(OUT / "luot_xem_theo_thang.csv"), cu])
+    pages = pd.read_csv(OUT / "clb_trang_wikipedia.csv")[["club_id", "ngon_ngu", "trang"]]
+    m = pd.read_csv(MAP_FILE)
+    log_file = OUT / "ra_soat_buoc_nhay.csv"
+    log = pd.read_csv(log_file, dtype={"thang_nhay": str}) if log_file.exists() else pd.DataFrame()
+    da_xet = set(zip(log.club_id, log.ngon_ngu, log.thang_nhay)) if len(log) else set()
+    j = pd.concat([find_jumps(pv, lang, 4) for lang in ("en", "vi")]).merge(pages, on=["club_id", "ngon_ngu"])
+    j = j[[k not in da_xet for k in zip(j.club_id, j.ngon_ngu, j.thang_nhay)]]
+    print(f"Cần rà soát {len(j)} bước nhảy: {j.groupby('ngon_ngu').size().to_dict()}")
+    co = set(zip(m.ngon_ngu, m.ten_cu))
+    for k, r in enumerate(j.itertuples(), 1):
+        ten = [t for t in moves_near(r.ngon_ngu, r.trang, r.thang_nhay) if (r.ngon_ngu, t) not in co]
+        for t in ten:
+            rows = [(r.club_id, r.ngon_ngu, t, th, v) for th, v in pageviews(r.ngon_ngu, t)]
+            if rows:        # ghi ngay từng tên để không mất khi bị ngắt
+                pd.DataFrame(rows, columns=cu.columns).to_csv(PV_FILE, mode="a", header=False, index=False,
+                                                              encoding="utf-8")
+            pd.DataFrame([(r.ngon_ngu, r.trang, t, r.club_id)]).to_csv(MAP_FILE, mode="a", header=False,
+                                                                      index=False, encoding="utf-8")
+            co.add((r.ngon_ngu, t))
+        pd.DataFrame([(r.club_id, r.ngon_ngu, r.trang, r.thang_nhay, r.so_lan, "; ".join(ten))],
+                     columns=["club_id", "ngon_ngu", "trang", "thang_nhay", "so_lan", "ten_cu_tim_them"]).to_csv(
+            log_file, mode="a", header=not log_file.exists(), index=False, encoding="utf-8")
+        if k % 20 == 0:
+            print(f"  đã rà {k}/{len(j)}")
+        time.sleep(0.5)
+    print("-> xong rà soát")
+
+
 def main():
     pv = pd.read_csv(OUT / "luot_xem_theo_thang.csv", dtype={"thang": str})
     pages = pd.read_csv(OUT / "clb_trang_wikipedia.csv")
@@ -125,4 +193,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    ra_soat() if "--ra-soat" in sys.argv else main()

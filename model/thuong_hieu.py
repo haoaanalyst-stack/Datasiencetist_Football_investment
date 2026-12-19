@@ -9,7 +9,7 @@ Vì sao 2 ngôn ngữ này:
     nên không cần thêm trang tiếng bản địa.
 
 Mùa s = các tháng 07/s đến 06/s+1 -> có đủ trước ngày chốt 30/6 năm s+1 (không nhìn trước).
-API chỉ có dữ liệu từ 07/2015 -> mùa 2012/13–2014/15 để trống (khi chấm điểm = 50 điểm).
+API chỉ có dữ liệu từ 07/2015 -> mùa 2012/13–2014/15 để trống.
 CLB không có trang tiếng Việt = 0 lượt xem tiếng Việt (không ai tìm đọc), không phải ô trống.
 Trang đổi tên: API chỉ đếm theo tên hiện tại -> cộng thêm lượt xem dưới các tên cũ (đã xác nhận bằng nhật ký
 đổi tên của Wikipedia). Còn sót (trang tiếng Anh thiếu tháng, hoặc < MIN_EN_VIEWS) -> để trống mùa đó.

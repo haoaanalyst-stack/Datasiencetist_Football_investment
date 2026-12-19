@@ -15,7 +15,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "model"))
-from config import PILLARS, SCORE_SEASON  # noqa: E402  (config cũng bật in tiếng Việt)
+from config import PILLARS, RISK_LAYER, SCORE_SEASON, VALUATION_LAYER  # noqa: E402  (config cũng bật in tiếng Việt)
 from tier2 import PILLARS_T2  # noqa: E402
 
 TM = "Transfermarkt"
@@ -70,6 +70,22 @@ MO_TA = {
     "league_log_avg_value": ("Giải đấu", "Độ giàu của giải", "Trung bình log_squad_value của các đội cùng giải, cùng mùa", TM),
     "manager_changes_3y": ("Điều hành", "Số lần thay HLV trong 3 mùa", "Số lần đổi sang HLV mới dẫn ≥ 3 trận liên tiếp (trợ lý ngồi thay 1–2 trận không tính), mùa s−2 … s", TM),
     "efficiency": ("Điều hành", "Thành tích vượt mức 'đáng lẽ' theo tiền", "Phần dư hồi quy ppg ~ log_squad_value trong từng giải-mùa (dương = làm tốt hơn số tiền bỏ ra)", TM),
+    # ---- Chỉ số Giai đoạn 2 ----
+    "elo": ("Thành tích", "Hệ số Elo tại ngày chốt (sức mạnh có tính đối thủ)", "Cập nhật sau từng trận giải VĐQG và cúp châu Âu (K = 20, sân nhà +65), xem model/elo.py", TM),
+    "elo_change_1y": ("Thành tích", "Elo thay đổi so với 1 năm trước", "elo mùa s − elo mùa s−1", TM),
+    "do_phu": ("Đội hình", "Độ phủ dữ liệu ra sân", "Số phút ghi nhận / (số trận × 90 × 11). Dưới 0,8 thì 3 chỉ số ra sân để trống", TM),
+    "top_scorer_goal_share": ("Rủi ro", "% bàn thắng do 1 cầu thủ ghi", "Bàn của người ghi nhiều nhất / tổng bàn (đã loại khi sàng lọc)", TM),
+    "u23_minutes_share": ("Đội hình", "% số phút do cầu thủ ≤ 23 tuổi đá", "Giải VĐQG, tuổi tại ngày thi đấu", TM),
+    "minutes_continuity": ("Điều hành", "% số phút do cầu thủ đã đá cho CLB mùa trước", "Độ ổn định đội hình. CLB vừa lên hạng để trống", TM),
+    "league_balance": ("Giải đấu", "Độ chênh lệch trong giải (thấp = cân bằng)", "Độ lệch chuẩn ppg các đội cùng giải-mùa (đã loại khi sàng lọc)", TM),
+    "league_champions_5y": ("Giải đấu", "Số nhà vô địch khác nhau trong 5 mùa", "Mùa s−4 … s (đã loại khi sàng lọc)", TM),
+    "fx_volatility_3y": ("Rủi ro", "Độ biến động tỷ giá 3 năm", "Độ lệch chuẩn thay đổi hằng ngày × √252; giải dùng € = 0", "ECB"),
+    "fx_change_3y": ("Rủi ro", "Đồng tiền của giải tăng/mất giá so với € trong 3 năm", "Thang log, âm = mất giá; giải dùng € = 0", "ECB"),
+    "views_en": ("Thương hiệu", "Lượt xem Wikipedia tiếng Anh cả mùa", "Tháng 7 năm s … tháng 6 năm s+1, cộng cả tên cũ của trang. Có từ mùa 2015/16", "Wikimedia"),
+    "views_vi": ("Thương hiệu", "Lượt xem Wikipedia tiếng Việt cả mùa", "Như trên; chưa có trang tiếng Việt = 0", "Wikimedia"),
+    "wiki_log_views_en": ("Thương hiệu", "Độ nổi tiếng toàn cầu (thang log)", "log(1 + views_en)", "Wikimedia"),
+    "wiki_log_views_vi": ("Thương hiệu", "Sức hút ở Việt Nam (thang log)", "log(1 + views_vi)", "Wikimedia"),
+    "wiki_views_growth": ("Thương hiệu", "Đà tăng lượt xem tiếng Anh sau 2 mùa", "log(views_en mùa s / mùa s−2) (chưa đủ mùa để kết luận, không dùng)", "Wikimedia"),
     # ---- Kết quả để kiểm chứng ----
     "future_growth": ("KẾT QUẢ (không dùng để chấm)", "Giá trị đội hình thay đổi sau 2 mùa", "log(squad_value mùa s+2 / squad_value mùa s). Chỉ dùng để kiểm chứng, KHÔNG đưa vào điểm", TM),
     # ---- Tầng 2: tài chính thật ----
@@ -113,6 +129,7 @@ def main():
     allp = {**PILLARS, **PILLARS_T2}
     huong = {i: d for p in allp.values() for i, d in p["chi_so"].items()}
     tru_cot = {i: k.split("_")[0] for k, p in allp.items() for i in p["chi_so"]}
+    tru_cot |= {i: "Rủi ro" for i in RISK_LAYER} | {i: "Định giá" for i in VALUATION_LAYER}
 
     thieu = [c for c in panel.columns if c not in MO_TA] + [c for c in huong if c not in MO_TA]
     if thieu:
@@ -136,8 +153,9 @@ def main():
 **Cách đọc:**
 - **Hướng:** ↑ = càng cao càng tốt cho nhà đầu tư, ↓ = càng thấp càng tốt. Chỉ có ở cột được dùng để chấm điểm.
 - **Trống:** tỷ lệ ô không có dữ liệu, trên mọi mùa và riêng mùa đang chấm ({SCORE_SEASON}/{(SCORE_SEASON + 1) % 100:02d}).
-- **Chấm điểm:** mỗi chỉ số được đổi sang thang 0–100 theo thứ hạng phần trăm trong cùng mùa (ô trống = 50 điểm).
-  Điểm trụ cột = trung bình các chỉ số. Điểm FIPS = trung bình có trọng số các trụ cột.
+- **Chấm điểm:** mỗi chỉ số được đổi sang thang 0–100 theo thứ hạng phần trăm trong cùng mùa (chỉ số bị trống thì bỏ qua, trụ cột lấy trung bình các chỉ số còn lại).
+  Điểm trụ cột = trung bình các chỉ số. Điểm FIPS = trung bình các trụ cột (trọng số bằng nhau).
+- **Rủi ro / Định giá** ở cột Trụ cột: chỉ số dùng ở lớp Rủi ro hoặc lớp Định giá, không cộng vào điểm FIPS.
 
 ## 1. Tóm tắt: trụ cột → chỉ số
 

@@ -32,8 +32,8 @@ NEW = {
     "minutes_continuity": (+1, "P6_dieu_hanh"),
     "league_balance": (0, "P3_giai_dau"), "league_champions_5y": (0, "P3_giai_dau"),
     "fx_volatility_3y": (-1, "lop_rui_ro"), "fx_change_3y": (+1, "lop_rui_ro"),
-    "wiki_log_views_en": (+1, "P7_thuong_hieu"), "wiki_views_growth": (+1, "P7_thuong_hieu"),
-    "wiki_log_views_vi": (+1, "P7_thuong_hieu"),
+    "wiki_log_views_en": (+1, "lop_dinh_gia"), "wiki_views_growth": (+1, "lop_dinh_gia"),
+    "wiki_log_views_vi": (+1, "lop_dinh_gia"),
 }
 
 

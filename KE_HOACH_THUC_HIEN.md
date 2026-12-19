@@ -108,7 +108,7 @@ Ký hiệu: ⭐ quan trọng nhất · ⬜ chưa làm · 🟡 đang làm · ✅ 
 
 | Bước | Việc | Xong khi |
 |---|---|---|
-| [ ] 2.1 | ⭐ Tải **lượt xem Wikipedia** của 204 CLB (API miễn phí của Wikimedia), tạo trụ cột Thương hiệu | Trụ cột P8 trong bảng |
+| [x] 2.1 | ⭐ Tải **lượt xem Wikipedia** của 204 CLB (API miễn phí của Wikimedia), tạo trụ cột Thương hiệu | Trụ cột P8 trong bảng |
 | [x] 2.2 | ⭐ Tính **hệ số Elo** cho mọi đội từ kết quả trận đấu 2012–2026 | Elo cuối mỗi mùa cho mọi CLB |
 | [x] 2.3 | Chỉ số từ `appearances.csv`: phụ thuộc ngôi sao theo phút thi đấu và bàn thắng, số phút của cầu thủ trẻ | 2–3 chỉ số mới |
 | [x] 2.4 | Mức cạnh tranh giải, rủi ro tỷ giá, lương/doanh thu theo giải | Chỉ số mới |
@@ -118,7 +118,7 @@ Ký hiệu: ⭐ quan trọng nhất · ⬜ chưa làm · 🟡 đang làm · ✅ 
 
 | Bước | Việc | Xong khi |
 |---|---|---|
-| [ ] 3.1 | Chấm lại 8 trụ cột với bộ chỉ số mới | Bảng điểm phiên bản 2 |
+| [x] 3.1 | Chấm lại 8 trụ cột với bộ chỉ số mới | Bảng điểm phiên bản 2 |
 | [x] 3.2 | So sánh 4 cách đặt trọng số: **bằng nhau, Entropy, học từ dữ liệu, theo kỳ hạn** | Bảng so sánh, chọn 1 cách |
 | [x] 3.3 | **Ablation**: bỏ lần lượt từng trụ cột xem kết quả giảm bao nhiêu | Biết trụ cột nào quan trọng |
 | [x] 3.4 | **Độ nhạy**: thay trọng số ±20%, top 10 thay đổi bao nhiêu | Kết luận có vững không |
@@ -127,7 +127,7 @@ Ký hiệu: ⭐ quan trọng nhất · ⬜ chưa làm · 🟡 đang làm · ✅ 
 
 | Bước | Việc | Xong khi |
 |---|---|---|
-| [ ] 4.1 | Dựng bộ dữ liệu học: đầu vào là chỉ số mùa s, kết quả là tăng giá trị sau h = 1–5 năm | Bảng học cho 5 kỳ hạn |
+| [x] 4.1 | Dựng bộ dữ liệu học: đầu vào là chỉ số mùa s, kết quả là tăng giá trị sau h = 1–5 năm | Bảng học cho 5 kỳ hạn |
 | [ ] 4.2 | So sánh mô hình: hồi quy phân vị (hiện có), Ridge, Random Forest, XGBoost/LightGBM phân vị. Kiểm chứng "đi tới" theo thời gian | Bảng Spearman, chênh lệch top/bottom, sai số |
 | [ ] 4.3 | **Hiệu chỉnh**: con số dự báo có khớp thực tế không. Nếu lệch thì quy về kết quả lịch sử theo nhóm (như đã làm) | Biểu đồ dự báo vs thực tế |
 | [ ] 4.4 | **Giải thích** mô hình được chọn (SHAP hoặc đóng góp từng trụ cột): vì sao CLB X đứng đầu | Mỗi CLB có 3 lý do chính |
@@ -257,3 +257,10 @@ Kế hoạch xoay quanh mô hình, nhưng vẫn phủ đủ nội dung môn họ
 | 18/12/2026 | 3.3 (`model/do_vung.py`): bỏ Thành tích làm dự báo giảm mạnh nhất (−0,045); bỏ Giải đấu (+0,010 / +0,017) hoặc Tỷ giá (+0,006 / +0,005) lại tăng nhẹ. Chờ bạn quyết | Chênh lệch nhỏ, cùng chiều ở cả 2 giai đoạn |
 | 18/12/2026 | 3.4 xong: đổi từng trọng số ±20% → top 10 giữ 10/10; 1.000 lần đổi ngẫu nhiên → TB 9,7/10, tệ nhất 9/10 | Xếp hạng rất vững; Lyon (hạng 10) ở ranh giới, vào top 10 ở 79% số lần |
 | 18/12/2026 | Bạn chốt: **Tỷ giá chuyển sang lớp Rủi ro**, giữ Giải đấu. Còn 6 trụ cột (+ Thương hiệu sắp thêm làm P7; Tầng 2 trở lại P8, P9). Chạy lại: Spearman giai đoạn 2019–23 = 0,295 (trước 0,289). Độ nhạy: TB giữ 9,4/10 top 10, tệ nhất 8/10 | Top 10: Stuttgart, Leipzig, Frankfurt, Brugge, Lens, Dortmund, Porto, Bournemouth, Bayern, Benfica (Benfica ở ranh giới, 60%) |
+| 18/12/2026 | Wikipedia tiếng Anh + Việt tải xong (377 CLB, 768 trang). **Phát hiện lỗi đổi tên trang**: API chỉ đếm theo tên hiện tại, nhiều trang đổi tên (vd. Juventus F.C. → Juventus FC năm 2021) nên lượt xem trước đó bị thiếu. Đang tải bù lượt xem dưới tên cũ (`scripts/tai_wikipedia_ten_cu.py`); `thuong_hieu.py` tự cộng khi có file | **Tạm dừng theo yêu cầu của bạn**. Việc tiếp: tải xong tên cũ → sàng lọc 3 chỉ số Thương hiệu → thêm P7 → chạy lại 3.1–3.4 |
+| 19/12/2026 | 2.1 xong: bù lượt xem dưới tên cũ (231 tên + rà lịch sử 184 bước nhảy). Sàng lọc: lượt xem tiếng Anh 0,43 và tiếng Việt 0,41 (giai đoạn học) → đạt; đà tăng lượt xem mới có 2 mùa học → chưa kết luận | Trang tiếng Việt thường được tạo muộn nên số 0 chưa chắc là không ai quan tâm |
+| 19/12/2026 | Chạy lại 3.1–3.4 trên dữ liệu đã sửa ngày 18/12. Spearman 2019+ TB 3 kỳ hạn: 6 trụ cột: bằng nhau 0,278, học từ dữ liệu 0,275; 7 trụ cột (thêm Thương hiệu): 0,268 và 0,260. Chờ bạn quyết | Thương hiệu trùng ~0,7 với Người hâm mộ và Giải đấu. Trên dữ liệu mới, "học từ dữ liệu" chỉ hơn "bằng nhau" ở 3/15 lần thử (trước: 13/15) → cần xem lại quyết định 3.2 |
+| 19/12/2026 | Bạn chốt: **Thương hiệu chuyển sang lớp Định giá** (`config.VALUATION_LAYER`), dùng ở 6.1. Mô hình giữ 6 trụ cột. Chạy lại 3.1–3.4: Spearman 2 năm, 2019–23: bằng nhau 0,289, học từ dữ liệu 0,285; 2016–18: 0,468 và 0,465. Đổi trọng số ngẫu nhiên ±20%: top 10 giữ TB 9,3/10. Chờ bạn chốt lại trọng số | Hai cách cho cùng 10 CLB trong top 10 (khác thứ tự), xếp hạng giống nhau 0,994 |
+| 19/12/2026 | Bạn chốt lại trọng số **Bằng nhau** (`WEIGHT_METHOD`). Chạy lại toàn bộ mô hình với 6 trụ cột → **xong Giai đoạn 2 và 3**. FIPS 2019–23: 0,29; nhóm 20% cao nhất +3%, thấp nhất −40%. Rò rỉ 6/6 đạt. README và từ điển biến đã cập nhật | Danh sách AN TOÀN cho kỳ hạn 1 năm không an toàn hơn trong quá khứ (−20% so với −16%) → công cụ gợi ý đã in cảnh báo, làm lại ở lớp Rủi ro |
+| 19/12/2026 | 4.1 đã dựng `model/bo_du_lieu_hoc.py` → `data/processed/bang_hoc_ky_han.csv`: 10.449 dòng CLB × mùa × kỳ hạn (1–5 năm), có cả kết quả gốc (`tang_tho`) và kết quả so cùng số cầu thủ (`tang_sua`). **Chờ bạn chọn cách xử lý** CLB rớt hạng thiếu dữ liệu đội hình | Kỳ hạn 2 năm: 88 dòng (3,9%) thiếu dữ liệu; số ca mất > 80% giảm từ 45 còn 22 sau khi sửa. CLB biến mất khỏi dữ liệu (3 dòng ở 2 năm, 19 dòng ở 5 năm) chưa có kết quả |
+| 19/12/2026 | Bạn chốt cách **D** → **4.1 xong**: mục tiêu học là `tang_sua` (so cùng số cầu thủ khi CLB rớt hạng và còn < 16 cầu thủ được định giá) | Giới hạn cần ghi ở 8.5: mức lỗ của CLB rớt hạng vẫn có thể bị phóng đại một phần; CLB biến mất khỏi dữ liệu để trống. Còn chờ quyết 3 bản sửa dữ liệu ở phiên "Sửa lỗi"; nếu áp dụng thì chạy lại `bo_du_lieu_hoc.py` |

@@ -53,7 +53,8 @@ BACKTEST_HORIZON = 2                 # kiểm chứng: giá trị đội hình t
 # star_dependence: ngược hướng nhưng ổn định -> chuyển sang lớp Rủi ro (RISK_LAYER), không vào điểm Tiềm năng.
 # Tỷ giá (fx_change_3y, fx_volatility_3y): bạn chốt 18/12/2026 chuyển sang lớp Rủi ro sau ablation 3.3
 #     (là rủi ro chứ không phải tiềm năng; trọng số học được chỉ ~5%; bỏ đi dự báo tốt hơn nhẹ).
-# Trụ cột Thương hiệu sẽ là P7_thuong_hieu (thêm khi có dữ liệu Wikipedia).
+# Thương hiệu (lượt xem Wikipedia): bạn chốt 19/12/2026 chuyển sang lớp Định giá (VALUATION_LAYER), vì đã thử
+#     làm trụ cột P7 nhưng không cải thiện dự báo (trùng ~0,7 với Người hâm mộ và Giải đấu).
 PILLARS = {
     "P1_thanh_tich": {
         "ten": "Thành tích",
@@ -111,6 +112,12 @@ RISK_LAYER = {
     "star_dependence": "% giá trị nằm ở 3 cầu thủ đắt nhất (rủi ro tập trung: bán/chấn thương 1 người là mất nhiều)",
     "fx_change_3y": "đồng tiền của giải tăng/mất giá so với € trong 3 năm (âm = mất giá, vd. lira Thổ Nhĩ Kỳ)",
     "fx_volatility_3y": "độ biến động tỷ giá 3 năm (0 với các giải dùng €)",
+}
+
+# Chỉ số dùng ở lớp ĐỊNH GIÁ (Giai đoạn 6): giải thích CLB ĐÁNG GIÁ bao nhiêu, không cộng vào điểm Tiềm năng
+VALUATION_LAYER = {
+    "wiki_log_views_en": "lượt xem Wikipedia tiếng Anh cả mùa (log): độ nổi tiếng toàn cầu",
+    "wiki_log_views_vi": "lượt xem Wikipedia tiếng Việt cả mùa (log): sức hút ở Việt Nam (0 nếu chưa có trang)",
 }
 
 # ----- Bộ chỉ số BẢN 1 (trước sàng lọc) - giữ lại để so sánh ở bước 3.1 -----
@@ -171,10 +178,10 @@ PILLARS_V1 = {
     },
 }
 
-# Trọng số: chốt cách "HỌC TỪ DỮ LIỆU" ở bước 3.2 (17/12/2026), xem scoring.data_weights.
-# Trụ cột dự báo tốt hơn trong quá khứ thì nặng hơn; học lại mỗi lần chạy từ các mùa đã biết kết quả.
-# WEIGHTS (bằng nhau) chỉ còn dùng để so sánh và để chấm điểm trụ cột trước khi gộp.
-WEIGHT_METHOD = "hoc_tu_du_lieu"
+# Trọng số: chốt BẰNG NHAU ngày 19/12/2026 (bước 3.2). Đã thử 4 cách; sau khi sửa dữ liệu ngày 18/12, "học từ
+# dữ liệu" không còn tốt hơn (Spearman 2 năm: 0,285 so với 0,289) và cho cùng 10 CLB trong top 10
+# -> chọn cách đơn giản (nguyên tắc Q5). Đổi thành "hoc_tu_du_lieu" nếu muốn dùng scoring.data_weights.
+WEIGHT_METHOD = "bang_nhau"
 WEIGHTS = {k: 1.0 for k in PILLARS}
 
 # Các khía cạnh CHƯA có dữ liệu -> ghi rõ trong báo cáo, bổ sung sau.
